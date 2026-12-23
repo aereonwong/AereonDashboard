@@ -104,5 +104,15 @@ export function publicCountries<T extends { key: string; value: number; pct: num
     .map(c => ({ ...c, pct: placed ? (c.value / placed) * 100 : c.pct }))
 }
 
+/** Women and men as shares of the followers who state a gender. Instagram also reports an
+ *  "unknown" group; left in the base, the public pages said 51% men beside the media kit's 61%. */
+export function statedGenders(list: { key: string; value: number }[] | undefined): { women: number; men: number } | null {
+  const of = (key: string) => list?.find(g => g.key === key)?.value ?? 0
+  const stated = of('F') + of('M')
+  if (!stated) return null
+  const women = Math.round((of('F') / stated) * 100)
+  return { women, men: 100 - women }
+}
+
 /** A public share: one decimal below 10% (2.6%), whole numbers above (61%). */
 export const sharePct = (pct: number) => (pct < 10 ? pct.toFixed(1) : String(Math.round(pct)))

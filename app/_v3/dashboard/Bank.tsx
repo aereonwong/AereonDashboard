@@ -2,6 +2,8 @@ import type { CashFlow } from '@/lib/bank'
 import { rmFull } from '../fmt'
 import { dmy, mon, plural } from '../pages/property/shared'
 import '../cashflow.css'
+import '../expenses.css'
+import '../filterbar.css'
 
 // 👉 Dashboard → the company bank account in one glance: the balance, money that actually came in this year beside
 // what was invoiced, what went out, what is still to collect and how long clients take. Fixed to this calendar year and the
@@ -55,7 +57,7 @@ export default function Bank({ bank }: { bank?: CashFlow }) {
         <div>
           <ol className="v3-cf-bars" style={{ gridTemplateColumns: `repeat(${last6.length}, minmax(0, 1fr))`, height: 170 }} aria-label="Invoiced, money in and money out, last 6 months">
             {last6.map(m => (
-              <li key={m.month} data-tip={`${mon(`${m.month}-01`)}\nInvoiced ${rmFull(m.invoiced)}${m.bank === 'none' ? '\nNo bank statement for this month' : `\nClient money in ${rmFull(m.clientIn)}\nAll money in ${rmFull(m.cashIn)}\nMoney out ${rmFull(m.out)}\nNet ${signed(m.net)}${m.closing != null ? `\nBalance at month end ${rmFull(m.closing)}` : ''}${m.bank === 'part' ? '\nStatement covers part of this month only' : ''}`}`}>
+              <li key={m.month} data-nobank={m.bank === 'none' || undefined} data-tip={`${mon(`${m.month}-01`)}\nInvoiced ${rmFull(m.invoiced)}${m.bank === 'none' ? '\nNo bank statement for this month' : `\nClient money in ${rmFull(m.clientIn)}\nAll money in ${rmFull(m.cashIn)}\nMoney out ${rmFull(m.out)}\nNet ${signed(m.net)}${m.closing != null ? `\nBalance at month end ${rmFull(m.closing)}` : ''}${m.bank === 'part' ? '\nStatement covers part of this month only' : ''}`}`}>
                 <span className="v3-cf-pair">
                   <i className="inv" style={{ ['--h' as string]: m.invoiced / max }} />
                   <i className="cash" style={{ ['--h' as string]: m.clientIn / max }} />
@@ -69,6 +71,7 @@ export default function Bank({ bank }: { bank?: CashFlow }) {
             <span><i className="inv" /> Invoiced</span>
             <span><i className="cash" /> Client money in</span>
             <span><i className="out" /> Money out</span>
+            {last6.some(m => m.bank === 'none') ? <span><i className="none" /> No statement yet</span> : null}
           </p>
         </div>
       </div>

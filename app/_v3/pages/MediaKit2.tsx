@@ -1,7 +1,7 @@
 import '../v3.css'
 import '../kit2.css'
 import { v3Fonts } from '../fonts'
-import { publicCountries, sharePct, type Audience } from '@/lib/v3/audience'
+import { publicCountries, statedGenders, sharePct, type Audience } from '@/lib/v3/audience'
 import type { WorkKind } from '@/lib/invoices'
 import type { Share } from '@/lib/instagram'
 import Icon from '@/app/_components/Icon'
@@ -22,7 +22,7 @@ import { EMAIL } from '@/lib/agent-site'
 // figure that Instagram did not report. A section without data is left out.
 
 const SERVICES: Record<WorkKind, { title: string; line: string } | null> = {
-  'Drone / aerial': { title: 'Aerial & drone', line: 'Licensed aerial film and photography — skylines, resorts, launches and drone shows.' },
+  'Drone / aerial': { title: 'Aerial & drone', line: 'Aerial film and photography — skylines, resorts, launches and drone shows.' },
   'Social campaign': { title: 'Social campaigns', line: 'Reels and TikToks built to travel, posted to an audience that engages.' },
   'Event coverage': { title: 'Event coverage', line: 'Launches, ceremonies and awards nights, covered from arrival to the last award.' },
   'Production / licensing': { title: 'Production & licensing', line: 'Footage produced to brief, and archive shots licensed for campaigns.' },
@@ -72,8 +72,7 @@ export default function MediaKit2({ audience, kinds, since, totals }: { audience
   const newPct = fresh ? (view?.newPeoplePct ?? null) : null
   const posts = audience.best.slice(0, 10) // two rows of five
   const updated = view?.capturedAt ?? audience.snap?.captured_at
-  const women = view?.genders.find(g => /^f/i.test(g.key))
-  const men = view?.genders.find(g => /^m/i.test(g.key))
+  const genders = statedGenders(view?.genders)
 
   return (
     <div className={`v3 v3-kit k3 ${v3Fonts}`} data-world="canon">
@@ -162,7 +161,7 @@ export default function MediaKit2({ audience, kinds, since, totals }: { audience
         </section>
 
         {/* ------------------------------------------------ audience */}
-        {view && (view.countries.length || view.ages.length || women || men) ? (
+        {view && (view.countries.length || view.ages.length || genders) ? (
           <section className="k3-section" aria-labelledby="k3-aud">
             <h2 className="k3-h2" id="k3-aud">
               Who&rsquo;s watching
@@ -180,20 +179,16 @@ export default function MediaKit2({ audience, kinds, since, totals }: { audience
                   <ShareList items={[...view.ages].sort((a, b) => b.pct - a.pct)} />
                 </div>
               ) : null}
-              {women || men ? (
+              {genders ? (
                 <div className="k3-card">
                   <h3>Gender</h3>
                   <div className="k3-gender">
-                    {women ? (
-                      <p>
-                        <b className="num">{Math.round(women.pct)}%</b> women
-                      </p>
-                    ) : null}
-                    {men ? (
-                      <p>
-                        <b className="num">{Math.round(men.pct)}%</b> men
-                      </p>
-                    ) : null}
+                    <p>
+                      <b className="num">{genders.women}%</b> women
+                    </p>
+                    <p>
+                      <b className="num">{genders.men}%</b> men
+                    </p>
                   </div>
                   {view.cities[0] ? <p className="k3-note">Top city: {view.cities[0].label}</p> : null}
                 </div>

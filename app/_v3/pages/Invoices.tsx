@@ -1,7 +1,7 @@
 import type { Rec } from '@/lib/records'
 import { moneyHidden } from '@/lib/privacy'
 import { buildSummary } from '@/lib/v3/summary'
-import { paySpeed, seasons } from '@/lib/v3/insights'
+import { paySpeed, seasons, type BankPaid } from '@/lib/v3/insights'
 import { RANGES, narrow, type Filters } from '@/lib/v3/filters'
 import { toInvoices } from '@/lib/invoices'
 import { toDetailRows, statusFigures } from '@/lib/invoice-details'
@@ -25,12 +25,12 @@ import { latestReach } from '@/lib/ig-links'
 
 type Params = Record<string, string | string[] | undefined>
 
-export default async function Invoices({ rows, filters }: { rows: Rec[]; filters: Filters; sp?: Params }) {
+export default async function Invoices({ rows, filters, bank = [] }: { rows: Rec[]; filters: Filters; sp?: Params; bank?: BankPaid[] }) {
   const today = todayISO()
   const paid = paidReach(rows, filters, await latestReach(linkedPostIds(rows, filters)).catch(() => ({})))
   const s = buildSummary(rows, filters, today)
   const sparkMonths = s.months.map(m => m.key)
-  const speed = paySpeed(rows, filters)
+  const speed = paySpeed(rows, filters, { from: s.from, to: s.to }, bank)
   const season = seasons(rows, filters, today)
   const rangeLabel = RANGES.find(r => r.id === filters.range)?.label ?? ''
   const allClients = [...new Set(toInvoices(rows).map(i => i.client))].filter(c => c && c !== '—').sort((a, b) => a.localeCompare(b))

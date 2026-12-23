@@ -24,6 +24,11 @@ const median = (xs: number[]) => {
   const m = Math.floor(s.length / 2)
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2
 }
+/** Whole days, rounded exactly as Cash flow rounds its median, so the two pages agree. */
+const medianDays = (xs: number[]) => {
+  const m = median(xs)
+  return m === null ? null : Math.round(m)
+}
 const isoDay = (s: unknown) => (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null)
 /** A post's day in Malaysia time — a post at 11pm on the 14th was delivered on the 14th. */
 const mytDay = (ts: string) => {
@@ -43,15 +48,18 @@ export function deliveredOn(r: Pick<Rec, 'meta'>): { day: string; source: 'post'
   return ev ? { day: ev, source: 'event' } : null
 }
 
-/** `paid` is the payment date (meta.paid_on), not the day the invoice was marked paid. */
+/** `paid` is the payment date (the bank's, else meta.paid_on), not the day the invoice was marked paid. */
 export type PaidLine = { id: number; no: string; client: string; delivered: string; paid: string; days: number; source: 'post' | 'event' }
 export type LagLine = { id: number; no: string; client: string; delivered: string; invoiced: string; days: number }
 export type PaySpeed = {
   paid: PaidLine[] // paid invoices with a delivery date and a paid date
   medianDays: number | null
+  /** Invoice date → money in the bank: the same measure as Cash flow's "Time to get paid". */
+  bankMedian: number | null
+  bankCount: number
   slowest: { client: string; median: number; count: number }[]
   paidNoDate: number // marked paid, but no delivery date to measure from
-  paidUndated: number // marked paid, but no payment date (meta.paid_on) recorded yet
+  paidUndated: number // marked paid, but no payment date from the bank or on the invoice
   paidEarly: number // paid before delivery (deposits) — left out of the median
   lagMedian: number | null // delivered → invoiced, days (invoices raised after delivery)
   lagCount: number
@@ -59,9 +67,16 @@ export type PaySpeed = {
   lagLate: LagLine[] // longest gaps between delivery and invoicing
 }
 
-export function paySpeed(rows: Rec[], f: Filters): PaySpeed {
+/** What the bank says about one invoice (lib/bank-math.ts invoiceCash), as far as this panel needs it. */
+export type BankPaid = { id: number; daysToPay: number | null; bank: { lastPaid: string } | null }
+
+/** `span` = the page's dates (by invoice date). `bank` = the matched bank statements; an invoice the bank shows
+ *  fully paid counts here even before it is confirmed in the app — this measures speed, it never marks anything paid. */
+export function paySpeed(rows: Rec[], f: Filters, span?: { from: string; to: string }, bank: BankPaid[] = []): PaySpeed {
   const byId = new Map(rows.map(r => [r.id, r]))
-  const list = narrow(toInvoices(rows), f)
+  const list = narrow(toInvoices(rows), f).filter(i => !span || (i.date >= span.from && i.date <= span.to))
+  const settled = new Map(bank.filter(b => b.daysToPay !== null && b.bank).map(b => [b.id, { day: b.bank!.lastPaid, days: b.daysToPay! }]))
+  const bankDays = list.flatMap(i => settled.get(i.id)?.days ?? [])
   const paid: PaidLine[] = []
   const lag: LagLine[] = []
   let paidNoDate = 0
@@ -76,10 +91,11 @@ export function paySpeed(rows: Rec[], f: Filters): PaySpeed {
       if (gap > 0) lag.push({ id: i.id, no: i.no, client: i.client, delivered: d.day, invoiced: i.date, days: gap })
       else lagAhead++
     }
-    if (!isPaid(r)) continue
-    // The payment date is meta.paid_on, recorded by the paid-date workflow. meta.paid_at is
+    const banked = settled.get(i.id)?.day
+    if (!banked && !isPaid(r)) continue
+    // The payment date is the day the bank shows, else meta.paid_on (paid-date workflow). meta.paid_at is
     // only when Paid (or "Confirm as paid") was clicked — an indicator, never a payment date.
-    const paidDay = isoDay(r.meta?.paid_on)
+    const paidDay = banked ?? isoDay(r.meta?.paid_on)
     if (!paidDay) {
       paidUndated++
       continue
@@ -99,6 +115,8 @@ export function paySpeed(rows: Rec[], f: Filters): PaySpeed {
   return {
     paid,
     medianDays: median(paid.map(p => p.days)),
+    bankMedian: medianDays(bankDays),
+    bankCount: bankDays.length,
     slowest: [...byClient.entries()]
       .map(([client, xs]) => ({ client, median: median(xs)!, count: xs.length }))
       .sort((a, b) => b.median - a.median)

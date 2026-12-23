@@ -16,6 +16,7 @@ export default function Receivables({
   untracked,
   olderCount,
   filtered,
+  bankPaid = [],
 }: {
   owed: OwedLine[]
   owedTotal: number
@@ -23,6 +24,7 @@ export default function Receivables({
   untracked: number
   olderCount: number
   filtered: boolean // a client/kind filter is on — Invoice Details lists every invoice
+  bankPaid?: number[] // invoices the bank shows fully paid but the app has not confirmed (lib/bank.ts toConfirm)
 }) {
   const buckets = ageing(owed)
   const rmCount = owed.filter(o => o.currency === 'MYR').length
@@ -32,6 +34,8 @@ export default function Receivables({
   const tracked = recentPaid + owedTotal
   const collected = tracked ? recentPaid / tracked : null
   const top = owed.slice(0, 3)
+  const landed = new Set(bankPaid)
+  const toConfirm = owed.filter(o => landed.has(o.id)).length
 
   return (
     <div className="v3-recv">
@@ -44,6 +48,13 @@ export default function Receivables({
           {foreign.length ? ` · plus ${foreign.map(f => money(f.amount, f.currency)).join(', ')}` : ''}
         </div>
       </div>
+
+      {/* Still counted as owed: confirming is Aereon's click, this only says where to do it. */}
+      {toConfirm ? (
+        <a className="v3-recv-bank" href="/invoices/cash-flow">
+          {toConfirm} of these {toConfirm === 1 ? 'is' : 'are'} already paid, says the bank — confirm
+        </a>
+      ) : null}
 
       {owedTotal > 0 ? (
         <div className="v3-age" aria-label="Owed ringgit by days since issue">
@@ -88,7 +99,7 @@ export default function Receivables({
               <div className="v3-row-main">
                 <div className="v3-row-title">{l.client}</div>
                 <div className="v3-row-sub">
-                  <span className="code">{l.no}</span> · {l.days} days
+                  <span className="code">{l.no}</span> · {l.days} days{landed.has(l.id) ? ' · in the bank' : ''}
                 </div>
               </div>
               <div className="v3-row-num">{money(l.amount, l.currency)}</div>

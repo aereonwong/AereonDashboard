@@ -15,6 +15,11 @@ imports, so `scripts/ig-refresh.mjs` loads the same file. Insight metrics differ
 (`ig_account_periods`) and daily reach back as far (`ig_account_daily`). For analytics, read these
 tables first; only ask Instagram again when a refresh is actually needed. Reach and accounts_engaged
 are unique per window — never add windows' reach together.
+**The archive keeps itself current (23 Dec 2026):** every refresh (6am cron, Refresh button, `npm run ig:refresh`) runs
+`refreshArchive()` in `lib/ig-fetch.ts`: `archivePosts` lists everything newer than the newest stored post (plus a week's
+overlap) and `archivePeriods` adds each finished 30-day window on the backfill's grid. Before this only the manual backfill
+wrote them, so the Instagram page's analysis stopped at 8 Oct unnoticed; the page now says when measured posts are missing.
+Nothing partial is ever saved: a cut-short listing would leave a hole later runs never look for.
 "Typical post" means the MEDIAN reach (`analyse()` in `lib/instagram.ts`), never the mean.
 
 ## Facebook — the Aereon Wong Page (added 12 Oct 2026)

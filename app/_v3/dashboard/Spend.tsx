@@ -3,6 +3,7 @@ import { KIND_LABEL, foreignText, summarise } from '@/lib/expenses-math'
 import { rmFull } from '../fmt'
 import { plural, today } from '../pages/property/shared'
 import '../expenses.css'
+import '../filterbar.css'
 
 // 👉 Dashboard → what the company spent, in one glance. Fixed to this calendar year: it ignores the filter bar
 // above (the chip says so), because company spending is not split by invoice client or kind. Detail is on /expenses.

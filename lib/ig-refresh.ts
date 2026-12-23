@@ -3,7 +3,7 @@ import { Composio } from '@composio/core'
 import { buildSnapshot, buildAccount, saveSnapshot, latestSnapshot, type Exec } from './instagram'
 import { logRun } from './runs'
 import { supabase } from './supabase'
-import { insightsFor, type IgPost, type IgSnapshot } from './ig-fetch'
+import { insightsFor, refreshArchive, type IgPost, type IgSnapshot } from './ig-fetch'
 import type { LinkedPost } from './ig-link-types'
 
 // 👉 One Instagram refresh, start to finish: posts + their insights, the account's
@@ -59,8 +59,11 @@ export async function refreshInstagram(source: 'button' | 'cron'): Promise<Refre
       warnings.push(`linked posts: ${e instanceof Error ? e.message : String(e)}`.slice(0, 200))
       return 0
     })
+    // The post list and the 30-day windows the Instagram page analyses (ig_posts, ig_account_periods).
+    const archive = igUserId ? await refreshArchive(exec, supabase, igUserId) : { archived: 0, windows: 0, warnings: ['archive: account id missing'] }
+    warnings.push(...archive.warnings)
     if (!account) warnings.push('account insights unavailable this time')
-    await logRun('instagram', 'ok', { posts: snap.posts.length, tracked, username: snap.username, source, warnings })
+    await logRun('instagram', 'ok', { posts: snap.posts.length, tracked, archived: archive.archived, windows: archive.windows, username: snap.username, source, warnings })
     return { ok: true, posts: snap.posts.length, captured_at: snap.captured_at, warnings }
   } catch (e) {
     // Composio hides a rejected API key behind "Unable to retrieve tool with slug …";

@@ -48,7 +48,7 @@ a.v3-exp-chip:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .v3-exp-bar i { animation: none; } }
 
 /* Dashboard → Company spend */
-.v3-exp-spend { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-6, 32px); align-items: start; }
-.v3-exp-spend-figures { display: grid; gap: var(--space-4); }
+.v3-exp-spend { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.v3-exp-spend-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--space-4) var(--space-5); }
 .v3-exp-spend-figures a { text-decoration: none; color: inherit; }
-@media (max-width: 800px) { .v3-exp-spend { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); } }
+@media (max-width: 600px) { .v3-exp-spend-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -13,6 +13,7 @@ import Donut from '@/app/_components/Donut'
 import Icon from '@/app/_components/Icon'
 
 import V3Invoices from '@/app/_v3/pages/Invoices'
+import { readCashFlow } from '@/lib/bank'
 import { readVersion } from '@/lib/v3/version'
 import { parseFilters } from '@/lib/v3/filters'
 
@@ -27,8 +28,10 @@ export default async function InvoiceSummary({
 }) {
   const { version } = await readVersion()
   if (version === 'v3') {
-    const [rows, sp] = await Promise.all([getRecords(), searchParams])
-    return <V3Invoices rows={rows} filters={parseFilters(sp, undefined, 'ytd')} sp={sp} />
+    const [rows, sp, cash] = await Promise.all([getRecords(), searchParams, readCashFlow().catch(() => ({ ready: false as const }))])
+    // Same cut as Cash flow: an invoice dated before the first statement only ever shows up if it was paid late.
+    const bank = cash.ready ? cash.invoices.filter(i => i.date >= cash.from) : []
+    return <V3Invoices bank={bank} rows={rows} filters={parseFilters(sp, undefined, 'ytd')} sp={sp} />
   }
   const rows = await getRecords()
   const s = summarize(rows)

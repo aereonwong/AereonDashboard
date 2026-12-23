@@ -268,6 +268,11 @@ export default function ContentLab({ lab, username, actions, growth, timing, aud
           <p className="v3-lede">
             {v ? v.detail : 'Too few posts in this slice to call a winner — widen the timeline.'} Numbers as of {lab.read ? longDate(lab.read) : 'the last refresh'}.
           </p>
+          {lab.missing ? (
+            <p className="lab-stale" role="status">
+              {lab.missing} newer post{lab.missing === 1 ? ' is' : 's are'} not in this analysis yet — press Refresh from Instagram.
+            </p>
+          ) : null}
         </div>
         {actions}
       </header>

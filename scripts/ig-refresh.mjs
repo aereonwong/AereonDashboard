@@ -9,7 +9,7 @@
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { createClient } from '@supabase/supabase-js'
-import { buildSnapshot, buildAccount, persist, MAX_POSTS } from '../lib/ig-fetch.ts'
+import { buildSnapshot, buildAccount, persist, refreshArchive, MAX_POSTS } from '../lib/ig-fetch.ts'
 
 const run = promisify(execFile)
 const CLI = `${process.env.HOME}/.local/bin/composio`
@@ -42,8 +42,11 @@ const account = await buildAccount(exec, String(snap.profile.id ?? '')).catch(e 
   return null
 })
 try {
-  const warnings = await persist(createClient(url, key), snap, account)
-  for (const w of warnings) console.warn('⚠️ ', w)
+  const db = createClient(url, key)
+  const warnings = await persist(db, snap, account)
+  const archive = await refreshArchive(exec, db, String(snap.profile.id ?? ''))
+  for (const w of [...warnings, ...archive.warnings]) console.warn('⚠️ ', w)
+  console.log(`   Archive: ${archive.archived} posts listed, ${archive.windows} new 30-day windows`)
 } catch (e) {
   console.error('❌ Could not save snapshot:', e.message)
   process.exit(1)
