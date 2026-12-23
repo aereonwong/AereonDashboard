@@ -20,7 +20,7 @@ import { KIT_BRANDS, logoSize } from '@/lib/v3/brands'
 // brand names come from invoice project text, shown as words, never logos.
 
 const SERVICES: Record<WorkKind, { title: string; line: string } | null> = {
-  'Drone / aerial': { title: 'Aerial & drone', line: 'Licensed aerial film and photography — skylines, resorts, launches and drone shows.' },
+  'Drone / aerial': { title: 'Aerial & drone', line: 'Aerial film and photography — skylines, resorts, launches and drone shows.' },
   'Social campaign': { title: 'Social campaigns', line: 'Reels and TikToks built to travel, posted to an audience that engages.' },
   'Event coverage': { title: 'Event coverage', line: 'Launches, ceremonies and awards nights, covered from arrival to the last award.' },
   'Production / licensing': { title: 'Production & licensing', line: 'Footage produced to brief, and archive shots licensed for campaigns.' },

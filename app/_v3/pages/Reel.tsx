@@ -1,6 +1,6 @@
 import '../reel.css'
 import { v3Fonts } from '../fonts'
-import { publicCountries, sharePct, type Audience } from '@/lib/v3/audience'
+import { publicCountries, statedGenders, sharePct, type Audience } from '@/lib/v3/audience'
 import type { WorkKind } from '@/lib/invoices'
 import { compact, longDate } from '../fmt'
 import { KIT_BRANDS, logoSize } from '@/lib/v3/brands'
@@ -71,8 +71,7 @@ export default function Reel({ audience, kinds, since, totals }: { audience: Aud
   })
   const data: ReelData = { followers, reach, views, interactions, posts, workTitle, intro, brands, email: EMAIL, ig: IG }
   const services = kinds.map(k => SERVICES[k]).filter(Boolean) as { title: string; line: string }[]
-  const women = view?.genders.find(g => /^f/i.test(g.key))
-  const men = view?.genders.find(g => /^m/i.test(g.key))
+  const genders = statedGenders(view?.genders)
   const updated = view?.capturedAt ?? audience.snap?.captured_at
 
   return (
@@ -159,7 +158,7 @@ export default function Reel({ audience, kinds, since, totals }: { audience: Aud
           <SocialLinks igFollowers={totals.followers.instagram ?? audience.followers} fbFollowers={totals.followers.facebook} ttFollowers={totals.followers.tiktok} />
         </section>
 
-        {view && (view.countries.length || view.ages.length || women || men) ? (
+        {view && (view.countries.length || view.ages.length || genders) ? (
           <section aria-labelledby="rl-aud">
             <h2 id="rl-aud" className="rl-h2 rl-sec">
               Who&rsquo;s watching
@@ -177,20 +176,16 @@ export default function Reel({ audience, kinds, since, totals }: { audience: Aud
                   <Shares items={[...view.ages].sort((a, b) => b.pct - a.pct)} />
                 </div>
               ) : null}
-              {women || men ? (
+              {genders ? (
                 <div className="rl-card">
                   <h3>Gender</h3>
                   <p className="rl-gender">
-                    {women ? (
-                      <span>
-                        <b className="num">{Math.round(women.pct)}%</b> women
-                      </span>
-                    ) : null}
-                    {men ? (
-                      <span>
-                        <b className="num">{Math.round(men.pct)}%</b> men
-                      </span>
-                    ) : null}
+                    <span>
+                      <b className="num">{genders.women}%</b> women
+                    </span>
+                    <span>
+                      <b className="num">{genders.men}%</b> men
+                    </span>
                   </p>
                   {view.cities[0] ? <p className="rl-note">Top city: {view.cities[0].label}</p> : null}
                 </div>

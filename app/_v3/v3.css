@@ -1451,6 +1451,7 @@ html[data-theme="dark"] .v3 { --p-ig: #d55181; --p-fb: #3987e5; --p-tt: #199e70;
 .v3-soc-tr [role="columnheader"] a { color: inherit; text-decoration: none; }
 .v3-soc-tr [role="columnheader"] a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .v3-eyebrow { margin: 0 0 var(--space-2); font: 500 var(--t-xs)/1.4 var(--f-num); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.v3-recv-bank { display: block; padding: var(--space-2) var(--space-3); font-size: var(--t-sm); color: var(--ink); text-underline-offset: 3px; border-radius: var(--radius); background: var(--accent-soft, color-mix(in srgb, var(--accent) 9%, transparent)); }
 .v3-soc-table { display: grid; font-size: var(--t-md); overflow-x: auto; }
 .v3-soc-tr { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(var(--cols, 2), 1fr) minmax(0, 1.4fr); gap: var(--space-3); align-items: center; padding: var(--space-3) 0; border-top: 1px solid var(--line); }
 .v3-soc-tr.head { border-top: 0; padding-top: 0; font-size: var(--t-sm); color: var(--ink-3); }
@@ -1461,7 +1462,11 @@ html[data-theme="dark"] .v3 { --p-ig: #d55181; --p-fb: #3987e5; --p-tt: #199e70;
 .v3-soc-split small { margin-left: var(--space-2); font-size: var(--t-sm); color: var(--ink-2); font-family: var(--f-num); }
 .v3-soc-split.empty { height: 0; }
 @media (max-width: 640px) {
-  .v3-soc-tr { grid-template-columns: minmax(0, 1.3fr) repeat(var(--cols, 2), 1fr); min-width: calc(120px + var(--cols, 2) * 88px); }
+  .v3-soc-table { grid-template-columns: minmax(0, 1fr); }
+  /* The label takes its own line, so every platform's figure fits without scrolling sideways. */
+  .v3-soc-tr { grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: var(--space-2) var(--space-3); min-width: calc(var(--cols, 2) * 84px); }
+  .v3-soc-tr > :first-child { grid-column: 1 / -1; }
+  .v3-soc-tr.head > :first-child { display: none; }
   .v3-soc-tr > :last-child { grid-column: 1 / -1; }
   .v3-soc-tr.head > :last-child { display: none; }
 }

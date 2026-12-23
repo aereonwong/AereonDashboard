@@ -16,7 +16,7 @@ import { promisify } from 'node:util'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createClient } from '@supabase/supabase-js'
-import { insightsFor, postRows } from '../lib/ig-fetch.ts'
+import { archiveRow, insightsFor, postRows } from '../lib/ig-fetch.ts'
 
 const run = promisify(execFile)
 const CLI = `${process.env.HOME}/.local/bin/composio`
@@ -64,18 +64,6 @@ if (!id) throw new Error('Instagram account id missing')
 // ------------------------------------------------------------------ posts
 if (doPosts) {
   const CACHE = fileURLToPath(new URL('../.ig-backfill.json', import.meta.url))
-  const toRow = m => ({
-    media_id: String(m.id),
-    shortcode: m.shortcode ?? m.permalink?.match(/\/(?:p|reel|tv)\/([^/]+)/)?.[1] ?? null,
-    posted_at: m.timestamp ?? null,
-    type: m.media_product_type ?? null,
-    media_type: m.media_type ?? null,
-    caption: m.caption ?? null,
-    permalink: m.permalink ?? null,
-    likes: typeof m.like_count === 'number' ? m.like_count : null,
-    comments: typeof m.comments_count === 'number' ? m.comments_count : null,
-    updated_at: new Date().toISOString(),
-  })
   // The list is saved page by page ({ posts, after, done }), so a run stopped
   // mid-listing resumes from the last cursor. A finished list is reused for a day;
   // --refresh or an older one lists again, picking up new posts and current likes.
@@ -97,7 +85,7 @@ if (doPosts) {
       const items = res?.data?.data ?? []
       for (const m of items) posts.push(m)
       if (items.length) {
-        const { error } = await db.from('ig_posts').upsert(items.map(toRow), { onConflict: 'media_id' })
+        const { error } = await db.from('ig_posts').upsert(items.map(archiveRow), { onConflict: 'media_id' })
         if (error) throw new Error(`ig_posts: ${error.message}`)
       }
       cache.after = res?.data?.paging?.cursors?.after ?? null

@@ -159,6 +159,7 @@ export default function CashFlow({
               return (
                 <li
                   key={m.month}
+                  data-nobank={m.bank === 'none' || undefined}
                   data-tip={`${mon(`${m.month}-01`)}\n${m.bank === 'none' ? 'No statement for this month' : `Money in ${rmFull(m.cashIn)}\nMoney out ${rmFull(m.out)}\nNet ${signed(m.net)}${m.closing != null ? `\nBank balance at month end ${rmFull(m.closing)}` : ''}${m.bank === 'part' ? '\nStatement covers part of this month only' : ''}`}`}
                 >
                   <span className="v3-cf-pair">
@@ -186,6 +187,7 @@ export default function CashFlow({
             <span><i className="out" /> Money out</span>
             <span><i className="net-pos" /> Net up</span>
             <span><i className="net-neg" /> Net down</span>
+            {chart.some(m => m.bank === 'none') ? <span><i className="none" /> No statement yet</span> : null}
           </p>
         </section>
 
@@ -229,6 +231,7 @@ export default function CashFlow({
             {chart.map((m, i) => (
               <li
                 key={m.month}
+                data-nobank={m.bank === 'none' || undefined}
                 data-tip={`${mon(`${m.month}-01`)}\nInvoiced ${rmFull(m.invoiced)}${m.bank === 'none' ? '\nNo bank statement for this month' : `\nClient money in ${rmFull(m.clientIn)}\nAll money out ${rmFull(m.out)}${m.closing != null ? `\nBank balance at month end ${rmFull(m.closing)}` : ''}${m.bank === 'part' ? '\nStatement covers part of this month only' : ''}`}`}
               >
                 <span className="v3-cf-pair">
@@ -242,6 +245,7 @@ export default function CashFlow({
           <p className="v3-cf-legend">
             <span><i className="inv" /> Invoiced</span>
             <span><i className="cash" /> Client money in</span>
+            {chart.some(m => m.bank === 'none') ? <span><i className="none" /> No statement yet</span> : null}
           </p>
         </section>
 

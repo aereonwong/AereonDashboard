@@ -308,6 +308,14 @@ export function verdict(ps: LabPost[]): { lead: string; detail: string } | null 
   const best = groups.filter(x => x.h.key !== 'plain').sort((a, b) => b.g.median - a.g.median)[0]
   if (!best) return null
   const vs = plain && plain.g.median ? best.g.median / plain.g.median : best.g.lift
+  // Under 1.2× is not a finding: say so rather than headline "1.0× further".
+  if (vs < 1.2) {
+    const base = plain ? 'plain captions' : 'your typical post'
+    return {
+      lead: 'No hook clearly wins',
+      detail: `${best.h.short} hooks are the strongest group, and they reach ${vs < 0.9 ? 'less far than' : 'about as far as'} ${base}.`,
+    }
+  }
   return {
     lead: `${best.h.short} hooks travel ${vs >= 10 ? vs.toFixed(0) : vs.toFixed(1)}× further`,
     detail: plain

@@ -51,12 +51,12 @@ export default function KitLinks({ rows, days }: { rows: Row[]; days: number }) 
               {rows.map(r => (
                   <tr key={r.code}>
                     <td><b>{r.brand}</b>{r.note ? <small className="kl-note">{r.note}</small> : null}<small className="kl-note">Made {r.created}</small></td>
-                    <td><code className="lk-code">…/mediakit?r={r.code}</code></td>
-                    <td>{r.stats?.visitors ?? 0}</td>
-                    <td>{r.stats?.finished ?? 0}</td>
-                    <td>{r.stats?.work ?? 0}</td>
-                    <td>{r.stats?.pdf ?? 0}</td>
-                    <td>{r.stats?.emailed ?? 0}</td>
+                    <td data-label="Link"><code className="lk-code">…/mediakit?r={r.code}</code></td>
+                    <td data-label="Visitors">{r.stats?.visitors ?? 0}</td>
+                    <td data-label="Reached Contact">{r.stats?.finished ?? 0}</td>
+                    <td data-label="Opened a post">{r.stats?.work ?? 0}</td>
+                    <td data-label="PDF">{r.stats?.pdf ?? 0}</td>
+                    <td data-label="Email">{r.stats?.emailed ?? 0}</td>
                     <td className="kl-actions">
                       <Copy text={kitUrl(r.code)} />
                       <button type="button" className="v3-btn v3-btn-danger" data-edit disabled={pending} onClick={() => {

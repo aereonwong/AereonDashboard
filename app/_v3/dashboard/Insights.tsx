@@ -20,6 +20,13 @@ export function GettingPaid({ p }: { p: PaySpeed }) {
     <div className="v3-ins">
       <div className="v3-ins-pair">
         <div>
+          <div className="v3-kpi-label">Invoiced → paid</div>
+          <div className="v3-kpi-value num">{p.bankMedian !== null ? days(p.bankMedian) : '—'}</div>
+          <div className="v3-kpi-note">
+            {p.bankCount ? `median of ${p.bankCount} invoice${p.bankCount === 1 ? '' : 's'} the bank shows paid` : 'No bank payments matched in this range'}
+          </div>
+        </div>
+        <div>
           <div className="v3-kpi-label">Delivered → paid</div>
           <div className="v3-kpi-value num">{p.medianDays !== null ? days(p.medianDays) : '—'}</div>
           <div className="v3-kpi-note">
@@ -78,8 +85,8 @@ export function GettingPaid({ p }: { p: PaySpeed }) {
       ) : null}
 
       <p className="v3-ins-foot">
-        Delivered = the tagged Instagram post, or the event date when no post is tagged. Paid = the payment date recorded on
-        the invoice, not the day it was ticked.
+        Delivered = the tagged Instagram post, or the event date when no post is tagged. Paid = the day the money
+        reached the bank, or the payment date recorded on the invoice — never the day it was ticked.
         {left.length ? ` Left out: ${left.join(', ')}.` : ''}
       </p>
     </div>

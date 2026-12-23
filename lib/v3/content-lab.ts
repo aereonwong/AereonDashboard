@@ -14,13 +14,14 @@ import { angleOf, brandOf, hookOf, type Format, type LabPost, type LabWindow } f
  *  It rolls over by itself on 1 January. */
 export const labSince = () => `${new Date(Date.now() + 8 * 3_600_000).getUTCFullYear()}-01-01`
 
-export type Lab = { since: string; today: string; posts: LabPost[]; windows: LabWindow[]; newest: string | null; read: string | null }
+export type Lab = { since: string; today: string; posts: LabPost[]; windows: LabWindow[]; newest: string | null; read: string | null; missing: number }
 
-const EMPTY: Lab = { since: '', today: '', posts: [], windows: [], newest: null, read: null }
+const EMPTY: Lab = { since: '', today: '', posts: [], windows: [], newest: null, read: null, missing: 0 }
 
 type PostRow = { media_id: string; posted_at: string | null; type: string | null; media_type: string | null; caption: string | null; permalink: string | null; likes: number | null; comments: number | null }
 type MetricRow = {
   media_id: string
+  posted_at: string | null
   captured_at: string
   reach: number | null
   views: number | null
@@ -74,7 +75,7 @@ export async function readLab(): Promise<Lab> {
     paged<MetricRow>(from =>
       supabase
         .from('ig_post_metrics')
-        .select('media_id, captured_at, reach, views, likes, comments, saved, shares, watch_ms, follows')
+        .select('media_id, posted_at, captured_at, reach, views, likes, comments, saved, shares, watch_ms, follows')
         .gte('captured_at', sinceUtc) // any reading of a this-year post was taken after 1 Jan
         .not('reach', 'is', null) // a refresh whose insights failed must not hide the last good reading
         .order('captured_at', { ascending: true })
@@ -88,6 +89,15 @@ export async function readLab(): Promise<Lab> {
   // Ascending by capture time, so the last reading of each post wins.
   const latest = new Map<string, MetricRow>()
   for (const m of metrics) latest.set(m.media_id, m)
+
+  // Posts we measure daily but the archive has not listed: the analysis below cannot see them, so
+  // the page says so instead of looking up to date (the archive stalled unnoticed, Oct–Dec 2026).
+  const listed = new Set(posts.map(p => p.media_id))
+  // Only posts still being measured count: one deleted from Instagram stops being read and is not "missing".
+  const current = Date.parse(metrics.at(-1)?.captured_at ?? '') - 2 * 86_400_000
+  const missing = [...latest.values()].filter(
+    m => !listed.has(m.media_id) && Date.parse(m.captured_at) >= current && m.posted_at && Date.parse(m.posted_at) >= Date.parse(sinceUtc),
+  ).length
 
   const out: LabPost[] = []
   for (const p of posts) {
@@ -135,5 +145,6 @@ export async function readLab(): Promise<Lab> {
     windows,
     newest: out.at(-1)?.at ?? null,
     read: metrics.at(-1)?.captured_at ?? null,
+    missing,
   }
 }

@@ -146,6 +146,7 @@ export default function Dashboard({
             untracked={s.untracked}
             olderCount={s.unconfirmedOlder}
             filtered={!!filterNote}
+            bankPaid={bank?.ready ? bank.toConfirm.map(i => i.id) : []}
           />
         </section>
 

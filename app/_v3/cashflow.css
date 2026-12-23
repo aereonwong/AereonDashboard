@@ -15,10 +15,13 @@
 /* money out: neutral ink, not a second colour (one accent per screen; red is for status) */
 .v3-cf-pair i.out, .v3-cf-legend i.out { background: repeating-linear-gradient(135deg, var(--ink-3) 0 3px, color-mix(in srgb, var(--ink-3) 60%, transparent) 3px 5px); } /* stripes: told apart from the accent without colour */
 .v3-cf-bars li[data-tip-on] .v3-cf-pair i.inv { background: color-mix(in srgb, var(--accent) 40%, transparent); }
+/* A month with no bank statement: its bank bars are unknown, not zero. */
+.v3-cf-bars li[data-nobank] .v3-cf-pair i:not(.inv) { height: 100%; min-height: 0; border: 1px dashed var(--ink-3); border-bottom: 0; background: none; animation: none; }
+.v3-cf-legend i.none { border: 1px dashed var(--ink-3); }
 .v3-cf-label { font: 500 10.5px/1 var(--f-num); text-align: center; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-3); }
 @keyframes v3-cf-rise { from { transform: scaleY(0); } }
 @media (prefers-reduced-motion: reduce) { .v3-cf-pair i { animation: none; } }
-.v3-cf-legend { display: flex; gap: var(--space-4); margin: var(--space-3) 0 0; font-size: var(--t-xs); color: var(--ink-3); }
+.v3-cf-legend { display: flex; flex-wrap: wrap; gap: var(--space-4); margin: var(--space-3) 0 0; font-size: var(--t-xs); color: var(--ink-3); }
 .v3-cf-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .v3-cf-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
 

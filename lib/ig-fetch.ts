@@ -398,6 +398,125 @@ export async function buildAccount(rawExec: Exec, igUserId?: string): Promise<Ig
 }
 
 // ------------------------------------------------------------
+// The archive: ig_posts and ig_account_periods
+// ------------------------------------------------------------
+
+/** One ig_posts row from Instagram's own media item. Shared with scripts/ig-backfill.mjs. */
+export const archiveRow = (m: any) => ({
+  media_id: String(m.id),
+  shortcode: m.shortcode ?? m.permalink?.match(/\/(?:p|reel|tv)\/([^/]+)/)?.[1] ?? null,
+  posted_at: m.timestamp ?? null,
+  type: m.media_product_type ?? null,
+  media_type: m.media_type ?? null,
+  caption: m.caption ?? null,
+  permalink: m.permalink ?? null,
+  likes: num(m.like_count) ?? null, // a hidden count stays missing, never 0
+  comments: num(m.comments_count) ?? null,
+  updated_at: new Date().toISOString(),
+})
+
+const DAY = 86_400_000
+const ARCHIVE_PAGE = 12 // bigger pages with captions come back empty
+const ARCHIVE_MAX_PAGES = 25 // about 300 posts; a longer gap is `npm run ig:backfill`'s job
+const ARCHIVE_OVERLAP_DAYS = 7 // re-read the last week, so edited captions and early like counts catch up
+
+/** Add every post published since the archive's newest one. Until Dec 2026 only the manual
+ *  backfill wrote ig_posts, so the Instagram page's analysis quietly stopped in October.
+ *
+ *  Pages arrive newest first, so nothing is written until the listing has reached posts the
+ *  archive already holds: saving a listing cut short would leave a hole that the next run,
+ *  starting from the newest stored post, would never look for. */
+export async function archivePosts(rawExec: Exec, db: Db, igUserId: string): Promise<number> {
+  const exec = guard(rawExec)
+  const { data, error } = await db.from('ig_posts').select('posted_at').not('posted_at', 'is', null).order('posted_at', { ascending: false }).limit(1)
+  if (error) throw new Error(error.message)
+  const newest = Date.parse(data?.[0]?.posted_at ?? '')
+  if (Number.isNaN(newest)) throw new Error('the archive is empty — run npm run ig:backfill once')
+  const floor = newest - ARCHIVE_OVERLAP_DAYS * DAY
+  const items: any[] = []
+  let after: string | undefined
+  let reached = false
+  for (let page = 0; page < ARCHIVE_MAX_PAGES && !reached; page++) {
+    const res = await exec('INSTAGRAM_GET_IG_USER_MEDIA', {
+      ig_user_id: igUserId,
+      limit: ARCHIVE_PAGE,
+      fields: 'id,caption,media_type,media_product_type,permalink,shortcode,timestamp,like_count,comments_count',
+      ...(after ? { after } : {}),
+    })
+    const got = rows(res)
+    if (!got.length) throw new Error('Instagram sent an empty page — nothing saved, the next refresh tries again')
+    items.push(...got)
+    after = (res?.data ?? res)?.paging?.cursors?.after
+    reached = !after || got.some(m => Date.parse(m.timestamp) < floor)
+  }
+  if (!reached) throw new Error(`more than ${items.length} new posts — run npm run ig:backfill`)
+  const { error: e } = await db.from('ig_posts').upsert(items.map(archiveRow), { onConflict: 'media_id' })
+  if (e) throw new Error(e.message)
+  return items.length
+}
+
+const PERIOD_DAYS = 30
+const PERIOD_SETTLE_DAYS = 2 // Instagram finishes counting a window a day or two after it ends
+
+/** Add each 30-day account window that has finished since the last stored one, oldest first, on
+ *  the fixed grid the backfill started (so windows never overlap). A window is stored only when
+ *  Instagram answered every question about it; otherwise the next refresh asks again. */
+export async function archivePeriods(rawExec: Exec, db: Db, igUserId: string, now = Date.now()): Promise<number> {
+  const exec = guard(rawExec)
+  const { data, error } = await db.from('ig_account_periods').select('until').order('until', { ascending: false }).limit(1)
+  if (error) throw new Error(error.message)
+  let from = Date.parse(data?.[0]?.until ?? '')
+  if (Number.isNaN(from)) throw new Error('no account windows stored — run npm run ig:backfill once')
+  let added = 0
+  while (added < 6 && from + (PERIOD_DAYS + PERIOD_SETTLE_DAYS) * DAY <= now) {
+    const to = from + PERIOD_DAYS * DAY
+    const ask = (args: Record<string, unknown>) =>
+      exec('INSTAGRAM_GET_USER_INSIGHTS', {
+        ig_user_id: igUserId, period: 'day', metric_type: 'total_value',
+        since: Math.floor(from / 1000), until: Math.floor(to / 1000), ...args,
+      }).then(rows)
+    const totalRows = await ask({ metric: TOTALS })
+    const follow = await ask({ metric: ['reach', 'views'], breakdown: 'follow_type' })
+    const formats = await ask({ metric: ['reach', 'views'], breakdown: 'media_product_type' })
+    const totals = Object.fromEntries(totalRows.map(r => [r?.name, num(r?.total_value?.value)]).filter(([, v]) => v !== undefined))
+    const split = (rs: any[], name: string) => slices(rs.find(r => r?.name === name)) ?? []
+    const follow_type = { reach: split(follow, 'reach'), views: split(follow, 'views') }
+    const byFormat = { reach: split(formats, 'reach'), views: split(formats, 'views') }
+    const whole = TOTALS.every(name => totals[name] !== undefined) && [follow_type, byFormat].every(b => b.reach.length && b.views.length)
+    if (!whole) throw new Error('Instagram left out part of a 30-day window — the next refresh tries again')
+    const { error: e } = await db.from('ig_account_periods').upsert(
+      {
+        since: new Date(from).toISOString(),
+        until: new Date(to).toISOString(),
+        totals,
+        follow_type,
+        formats: byFormat,
+        captured_at: new Date(now).toISOString(),
+      },
+      { onConflict: 'since,until' },
+    )
+    if (e) throw new Error(e.message)
+    added++
+    from = to
+  }
+  return added
+}
+
+/** Both archive steps after a refresh. Extra, like the history tables: a failure comes back as
+ *  a warning and never costs the snapshot. */
+export async function refreshArchive(exec: Exec, db: Db, igUserId: string): Promise<{ archived: number; windows: number; warnings: string[] }> {
+  const warnings: string[] = []
+  const attempt = (table: string, job: Promise<number>) =>
+    job.catch(e => {
+      warnings.push(`${table}: ${e instanceof Error ? e.message : String(e)}`.slice(0, 200))
+      return 0
+    })
+  const archived = await attempt('ig_posts', archivePosts(exec, db, igUserId))
+  const windows = await attempt('ig_account_periods', archivePeriods(exec, db, igUserId))
+  return { archived, windows, warnings }
+}
+
+// ------------------------------------------------------------
 // Saving
 // ------------------------------------------------------------
 

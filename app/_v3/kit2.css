@@ -306,7 +306,7 @@
 .k3-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--k-ink-3); border-top: 1px solid var(--k-line); padding-top: 18px; }
 
 @media (max-width: 900px) {
-  .k3-cards, .k3-cards-3 { --cols: 1; }
+  .k3-cards, .k3-cards-3 { --cols: 1 !important; }
   .k3-posts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .k3-logos { --cols: 3 !important; }
   .k3-links a:not(.k3-enter) { display: none; }
