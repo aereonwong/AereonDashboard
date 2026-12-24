@@ -195,6 +195,7 @@ test('results page: a straight arrival is a visit, carrying on from the kit is n
   const r = analyseKit([
     { path: '/mediakit', day: d, visitor_hash: 'a', browser: 'Chrome' },
     { path: '/mediakit/results', day: d, visitor_hash: 'a', browser: 'Chrome' },
+    { path: '/kit/scroll/50', day: d, visitor_hash: 'a' }, // a visitor who does nothing is filtered as a bot
     { path: '/mediakit/results', day: d, visitor_hash: 'b', browser: 'Chrome', utm_source: 'k7q2xm' },
     { path: '/kit/out/pdf', day: d, visitor_hash: 'b' },
   ], 7, d, { k7q2xm: 'Demo brand' })
