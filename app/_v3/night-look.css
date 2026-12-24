@@ -124,5 +124,12 @@ html:has(.v3[data-look="night"]) body { background-image: none !important; }
 .v3[data-look="night"] .idt-create { color: var(--on-accent); }
 
 /* White text that v3 hard-codes on its accent: dark mode's marks are pale here, and the badge is gold. */
-.v3[data-world="canon"][data-look="night"] :is(.btn, .v3-post-rank) { color: var(--on-accent); }
+.v3[data-world="canon"][data-look="night"] .btn { color: var(--on-accent); }
 .v3[data-world="canon"][data-look="night"] .v3-nav .v3-badge { color: #0B0E1A; }
+
+.v3[data-look="night"] :is(.lab-who-hero b, .lab-who-hero b .num) { font: 800 3.4rem/1 var(--f-big-stack); }
+/* Room for the tallest month's figure above its bar. */
+.v3[data-world="canon"][data-look="night"] .v3-strip { margin-top: 24px; }
+/* On dark pages the night bands need an edge. */
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .v3[data-look="night"] .idt-figs { --i-line2: #252D45; } }
+html[data-theme="dark"] .v3[data-look="night"] .idt-figs { --i-line2: #252D45; }
