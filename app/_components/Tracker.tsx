@@ -11,7 +11,7 @@ export default function Tracker() {
     try {
       const q = new URLSearchParams(window.location.search)
       // A private share link (/mediakit?r=<code>, lib/kit-links-config.ts) rides in the utm_source column.
-      const r = path === '/mediakit' ? (q.get('r') ?? '').toLowerCase() : ''
+      const r = path === '/mediakit' || path === '/mediakit/results' ? (q.get('r') ?? '').toLowerCase() : ''
       const body = JSON.stringify({
         path,
         referrer: document.referrer,
