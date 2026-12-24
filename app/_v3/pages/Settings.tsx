@@ -1,11 +1,11 @@
-import type { Version } from '@/lib/v3/catalog'
+import type { Pick } from '@/lib/v3/catalog'
 import type { Site } from '@/lib/v3/site'
 import DemoToggle from '@/app/_components/DemoToggle'
 import AccountPanel from '../AccountPanel'
 import { VersionPicker, Theme, LandingSwitch, DeckSwitch, AccentPicker } from '../SettingsControls'
 
 // 👉 v3 Settings: what you actually change, in the order you change it.
-export default function Settings({ version, site, demo }: { version: Version; site: Site; demo: boolean }) {
+export default function Settings({ version, site, demo }: { version: Pick; site: Site; demo: boolean }) {
   return (
     <div>
       <header className="v3-head">
@@ -23,7 +23,7 @@ export default function Settings({ version, site, demo }: { version: Version; si
             <h2 className="v3-panel-title" id="t-ver">
               App version
             </h2>
-            <p className="v3-panel-note">All three read the same records; only the layout changes</p>
+            <p className="v3-panel-note">All four read the same records; only the layout changes</p>
           </div>
           <VersionPicker version={version} />
         </section>
@@ -35,7 +35,7 @@ export default function Settings({ version, site, demo }: { version: Version; si
             </h2>
             <p className="v3-panel-note">Saved on this device · each has a light and a dark shade</p>
           </div>
-          <AccentPicker />
+          {version === 'v4' ? <p className="v3-panel-note">Night and gold has its own colours. Pick v3 to use these.</p> : <AccentPicker />}
         </section>
 
         <section className="v3-panel v3-span-6" aria-labelledby="t-theme">

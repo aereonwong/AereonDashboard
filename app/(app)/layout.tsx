@@ -17,13 +17,13 @@ import { canRevealMoney, moneyHidden } from '@/lib/privacy'
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   // Locked or removed in Users? Out they go (the cookie alone is still valid).
   if (!(await signedIn())) redirect('/login?error=revoked')
-  const [pending, demo, { version }, who, editor, hidden] = await Promise.all([getPendingCount(), demoMode(), readVersion(), sessionUser(), canEdit(), moneyHidden()])
+  const [pending, demo, { version, look }, who, editor, hidden] = await Promise.all([getPendingCount(), demoMode(), readVersion(), sessionUser(), canEdit(), moneyHidden()])
   const owner = await canRevealMoney()
   // v3 is a whole-app version with its own chrome; v1 and v2 share the classic one.
   if (version === 'v3') {
     return (
       <>
-        <V3Shell pending={pending} demo={demo} who={who} viewOnly={!editor} amountsShown={!hidden} canReveal={owner}>
+        <V3Shell pending={pending} demo={demo} who={who} viewOnly={!editor} amountsShown={!hidden} canReveal={owner} look={look}>
           {children}
         </V3Shell>
         <MoneyMask shown={!hidden} canReveal={owner} />

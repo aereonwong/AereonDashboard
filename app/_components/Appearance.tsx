@@ -12,7 +12,7 @@ type Font = 'grotesk' | 'sora' | 'archivo' | 'system'
 type Bg = 'merdeka' | 'sunset' | 'off'
 import { VERSIONS } from '@/lib/v3/catalog'
 
-type Dash = 'v1' | 'v2' | 'v3'
+type Dash = 'v1' | 'v2' | 'v3' | 'v4'
 
 type Swatch = { id: string; label: string; from: string; to: string; note?: string }
 
@@ -75,7 +75,7 @@ export default function Appearance() {
   // The dashboard layout lives in a cookie so the server can read it; mirror it
   // into state on mount so the right card shows as selected.
   useEffect(() => {
-    const d = document.cookie.match(/(?:^|;\s*)cfo-dash=(v1|v2|v3)(?:;|$)/)?.[1] as Dash | undefined
+    const d = document.cookie.match(/(?:^|;\s*)cfo-dash=(v1|v2|v3|v4)(?:;|$)/)?.[1] as Dash | undefined
     setDash(d ?? 'v3')
   }, [])
 
@@ -125,7 +125,7 @@ export default function Appearance() {
       <div className="set-section">
         <h2>App version</h2>
         <p className="sub">
-          Three versions read exactly the same records. Nothing changes in the data — only how the app is laid
+          Four versions read exactly the same records. Nothing changes in the data — only how the app is laid
           out and what it leads with. Saved on this device.
         </p>
         <div className="layoutpick">

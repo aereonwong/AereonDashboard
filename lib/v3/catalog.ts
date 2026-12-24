@@ -2,10 +2,21 @@
 // components (Settings) as well as the server. Reading the cookie lives in version.ts.
 
 export type Version = 'v1' | 'v2' | 'v3'
+/** v3's pages come in two looks: Studio Standard, or Night and gold (24 Dec 2026). */
+export type Look = 'studio' | 'night'
+/** What the picker offers and the cookie holds. 'v4' is v3's pages in the Night and gold look, so every
+ *  `version === 'v3'` check in the app covers it (lib/v3/version.ts turns it into v3 + look). */
+export type Pick = Version | 'v4'
 /** v3 has one look since 3 Oct 2026: Studio Standard. Contact Sheet and Flight HUD were removed. */
 export type World = 'canon'
 
-export const VERSIONS: { id: Version; name: string; date: string; note: string }[] = [
+export const VERSIONS: { id: Pick; name: string; date: string; note: string }[] = [
+  {
+    id: 'v4',
+    name: 'Night and gold',
+    date: '24 Dec 2026',
+    note: 'The creator studio in the media kit’s look: one big gold number up front, your best month lit up. Same pages and figures as v3.',
+  },
   {
     id: 'v3',
     name: 'Creator studio',

@@ -29,7 +29,7 @@ platform requires lowercase it is `aereondashboard` (the Vercel project, the npm
 - Next.js 16 App Router, TypeScript, no CSS framework — one hand-written `app/globals.css`.
 - `app/page.tsx` — public landing page (portrait, bio, live IG numbers, brand strip from invoices).
 - `app/(app)/**` — everything behind sign-in; `app/(app)/layout.tsx` holds sidebar + bottom bar.
-- Three app versions, one cookie (`cfo-dash`, set in Settings, read by `lib/v3/version.ts`): **v3**
+- Three app versions plus a v3 look (`v4` = Night and gold, 24 Dec 2026, `app/_v3/CLAUDE.md`), one cookie (`cfo-dash`, set in Settings, read by `lib/v3/version.ts`): **v3**
   (Studio Standard — the default with no cookie, and the only one developed), `v2` (`_v2.tsx`,
   "Operating picture") and `v1` (`_v1.tsx`, "Creator view"). All read the same rows, so switching
   never changes a number.

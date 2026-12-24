@@ -9,6 +9,11 @@ default; Settings offers skyline, lagoon, golden, orchid, graphite via `html[dat
 are for status only. `PRODUCT.md` holds the product truths it answers to. The public media kit is switched on
 site-wide in Settings; `/?preview=kit` previews it when signed in.
 
+**v4 — Night and gold (24 Dec 2026)** is a look, not a second app: cookie `cfo-dash=v4` makes `readVersion()` return
+`version: 'v3'` with `look: 'night'`, the shell sets `data-look="night"`, and `night-look.css` swaps the tokens. Build a page
+once, for v3; check it in both looks. Only the Dashboard's first viewport differs (`dashboard/NightHero.tsx`, same
+`buildStudio()` figures). Gold marks the ONE figure or bar that matters; colour themes don't apply. v3 stays the default.
+
 What lives where: Dashboard = the daily pulse; Invoice Summary = the deep money analysis
 (`lib/v3/summary.ts`); Invoice Details = the table and its actions; Instagram = audience and content;
 Clients = relationships. Analytics or design changes cover all five together.

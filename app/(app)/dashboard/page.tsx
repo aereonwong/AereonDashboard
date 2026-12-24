@@ -48,11 +48,11 @@ export default async function Dashboard({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const { version } = await readVersion()
+  const { version, look } = await readVersion()
   if (version === 'v3') {
     // The audience band is the Social overview in brief, read from the stored daily picture (30 days).
     const [rows, audience, metrics, demo, sp, social, expenses, bank] = await Promise.all([getRecords(), readAudience(), readPostReach(), demoMode(), searchParams, readSocial(30), readExpenses(), readCashFlow()])
-    return <DashboardV3 rows={rows} filters={parseFilters(sp)} audience={audience} metrics={metrics} demo={demo} social={social} expenses={expenses} bank={bank} />
+    return <DashboardV3 rows={rows} filters={parseFilters(sp)} audience={audience} metrics={metrics} demo={demo} social={social} expenses={expenses} bank={bank} look={look} />
   }
 
   const [rows, snap, waiting, which, account] = await Promise.all([

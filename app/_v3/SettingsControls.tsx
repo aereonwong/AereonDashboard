@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect, useState, useTransition } from 'react'
-import { VERSIONS, type Version } from '@/lib/v3/catalog'
+import { VERSIONS, type Pick } from '@/lib/v3/catalog'
 import { saveSite } from '@/lib/v3/site-actions'
 import type { Landing, KitVersion, DeckVersion } from '@/lib/v3/site'
 
@@ -11,7 +11,7 @@ import type { Landing, KitVersion, DeckVersion } from '@/lib/v3/site'
 
 const setCookie = (k: string, v: string) => (document.cookie = `${k}=${v}; path=/; max-age=31536000; samesite=lax`)
 
-export function VersionPicker({ version }: { version: Version }) {
+export function VersionPicker({ version }: { version: Pick }) {
   const router = useRouter()
   const [v, setV] = useState(version)
   const [pending, start] = useTransition()
