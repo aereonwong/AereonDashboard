@@ -44,7 +44,7 @@ const IG_KIND = (type: string | null, mediaType: string | null) =>
 const FB_KIND: Record<string, string> = { VIDEO: 'Video', PHOTO: 'Photo', LINK: 'Link', TEXT: 'Text' }
 
 /** Instagram posts of the last `days` days from the archive (ig_posts), each with its latest stored reading. */
-export async function readIgPosts(audience: Audience, days = 365, real = false): Promise<SocialPost[]> {
+export async function readIgPosts(audience: Audience, days = 365, real = false, strict = false): Promise<SocialPost[]> {
   if (!supabaseConfigured || (!real && (await demoMode()))) return []
   const since = new Date(Date.now() - days * DAY).toISOString()
   try {
@@ -105,7 +105,8 @@ export async function readIgPosts(audience: Audience, days = 365, real = false):
         }
       }),
     ]
-  } catch {
+  } catch (e) {
+    if (strict) throw e // the stored totals: ~40 posts must never be saved as a whole year
     // Archive tables missing (supabase/instagram-archive.sql not run): fall back to the snapshot's posts.
     return (audience.snap?.posts ?? []).map(snapPost)
   }

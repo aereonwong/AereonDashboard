@@ -187,6 +187,22 @@ test('media kit share links: random codes, clean rows, per-link results under th
   assert.ok(!r.sources.some(s => s.label.includes('k7q2xm')))
 })
 
+test('results page: a straight arrival is a visit, carrying on from the kit is not a second one', async () => {
+  const { analyseKit } = await import('../lib/kit-insights.ts')
+  const { isTrackedPath } = await import('../lib/site-visits.ts')
+  assert.ok(isTrackedPath('/mediakit/results'))
+  const d = '2026-12-24'
+  const r = analyseKit([
+    { path: '/mediakit', day: d, visitor_hash: 'a', browser: 'Chrome' },
+    { path: '/mediakit/results', day: d, visitor_hash: 'a', browser: 'Chrome' },
+    { path: '/mediakit/results', day: d, visitor_hash: 'b', browser: 'Chrome', utm_source: 'k7q2xm' },
+    { path: '/kit/out/pdf', day: d, visitor_hash: 'b' },
+  ], 7, d, { k7q2xm: 'Demo brand' })
+  assert.equal(r.visits, 2)
+  assert.equal(r.visitors, 2)
+  assert.deepEqual(r.tags.map(t => [t.visitors, t.views, t.pdf]), [[1, 1, 1]])
+})
+
 test('Night and gold kit: sections reached, Contact counts as finished beside the slides', async () => {
   const { analyseKit } = await import('../lib/kit-insights.ts')
   const { KIT_PARTS } = await import('../lib/v3/kit-night.ts')

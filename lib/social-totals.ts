@@ -73,10 +73,11 @@ export async function computeSocialTotals(now = Date.now()): Promise<TotalsRow[]
   return (await computeSocial(now)).rows
 }
 
-/** Everything stored for today: the totals rows and the full /social picture per window. */
-export async function computeSocial(now = Date.now()): Promise<{ rows: TotalsRow[]; snaps: Record<number, Social> }> {
+/** Everything stored for today: the totals rows and the full /social picture per window. `strict` throws if the
+ *  Instagram archive can't be read, so a day is never stored from the snapshot's ~40 posts. */
+export async function computeSocial(now = Date.now(), strict = false): Promise<{ rows: TotalsRow[]; snaps: Record<number, Social> }> {
   const [audience, fb, tt, fbBest] = await Promise.all([readAudience(), readFacebook(true), readTiktok(true), fbBestViewers(now)])
-  const ig = await readIgPosts(audience, 365, true)
+  const ig = await readIgPosts(audience, 365, true, strict)
   const sources = [igSource(audience, ig, now), fbSource(fb, now), ttSource(tt, now)]
   // Instagram's best 30-day window of the last 90, from its three stored windows.
   const igFresh = !!audience.view && now - Date.parse(audience.view.capturedAt) < STALE
@@ -90,7 +91,7 @@ export async function computeSocial(now = Date.now()): Promise<{ rows: TotalsRow
 export async function writeSocialTotals(): Promise<{ ok: true; rows: number } | { ok: false; error: string }> {
   if (!supabaseConfigured) return { ok: false, error: 'Supabase is not configured' }
   try {
-    const { rows, snaps } = await computeSocial()
+    const { rows, snaps } = await computeSocial(Date.now(), true)
     // Never trade a good day for a worse one: if a platform read came back empty this time and
     // today already has a whole total, keep what is stored.
     // A platform stored before but missing now means its read failed (the readers return empty on

@@ -5,7 +5,7 @@ import crypto from 'node:crypto'
 // includes the day, so it counts unique visitors per day and cannot follow anyone further.
 
 /** Only these public pages are logged. Anything else is ignored, so private paths never land here. */
-export const TRACKED_PATHS = ['/', '/about', '/contact', '/privacy', '/hello', '/login', '/mediakit']
+export const TRACKED_PATHS = ['/', '/about', '/contact', '/privacy', '/hello', '/login', '/mediakit', '/mediakit/results']
 
 /** Taps on the /hello link page, logged as pseudo-paths beside the page views:
  *  /hello/tap/<section> = a "What brings you here?" section opened,
