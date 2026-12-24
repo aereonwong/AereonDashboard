@@ -5,6 +5,7 @@ import { readTiktok } from './tiktok'
 import { readAudience } from './v3/audience'
 import { readIgPosts, igSource, fbSource, ttSource, buildSocial } from './v3/social'
 import { totalsRows, trimSocial, WINDOWS, type Social, type TotalsRow } from './v3/social-math'
+import { yearResults, type YearResults } from './v3/kit-results'
 import { demoMode } from './records'
 import type { PlatformId } from './v3/platforms'
 
@@ -171,6 +172,28 @@ export async function socialTotals(): Promise<SocialTotals> {
     return v
   } catch {
     return EMPTY
+  }
+}
+
+/**
+ * The last 12 months by platform, for the client results page (/mediakit/results) — the one public page
+ * that may split by platform (Aereon, 24 Dec 2026). Stored rows only: with none fresh the page leads with
+ * its dated posts instead, so a stalled job never costs a dozen reads per visitor. Never throws.
+ */
+export async function readYearResults(): Promise<YearResults | null> {
+  if (!supabaseConfigured) return null
+  try {
+    const { data } = await supabase
+      .from('social_totals')
+      .select('*')
+      .eq('window_days', 365)
+      .order('day', { ascending: false })
+      .limit(8)
+    const newest = data?.[0] as (TotalsRow & { computed_at: string }) | undefined
+    if (!newest || Date.now() - Date.parse(newest.computed_at) >= STORED_FOR) return null
+    return yearResults((data as TotalsRow[]).filter(r => r.day === newest.day))
+  } catch {
+    return null
   }
 }
 

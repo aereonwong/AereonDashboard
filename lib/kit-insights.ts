@@ -52,6 +52,7 @@ const languageName = (() => {
 /** A readable name for a tap id from the deck. */
 export function kitTapLabel(id: string): string {
   if (id === 'pdf') return 'Downloaded the PDF'
+  if (id === 'results') return 'Opened results by platform'
   if (id === 'mail') return 'Email collab@'
   if (id.startsWith('work-')) {
     const t = id.slice(5).replace(/-/g, ' ')

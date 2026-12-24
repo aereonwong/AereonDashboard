@@ -220,3 +220,15 @@ test('Night and gold kit: one hundred followers always add up to 100', async () 
   assert.deepEqual(part.map(x => [x.id, x.people]), [['25', 40], ['other', 60]])
   assert.equal(hundredPeople([]), null)
 })
+
+test('client results page: the year by platform, biggest first, and nothing when a platform is missing', async () => {
+  const { yearResults } = await import('../lib/v3/kit-results.ts')
+  const row = (platform, views, extra = {}) => ({ day: '2026-12-24', platform, window_days: 365, followers: 100, interactions: 10, views, ...extra })
+  const rows = [row('all', '600'), row('ig', '200'), row('fb', '300'), row('tt', 100), { ...row('ig', 5), window_days: 90 }]
+  const r = yearResults(rows)
+  assert.equal(r.views, 600)
+  assert.deepEqual(r.platforms.map(p => [p.id, p.views]), [['fb', 300], ['ig', 200], ['tt', 100]])
+  assert.ok(Math.abs(r.platforms.reduce((t, p) => t + p.share, 0) - 1) < 1e-9)
+  assert.equal(yearResults([row('all', null), ...rows.slice(1)]), null)
+  assert.equal(yearResults([]), null)
+})
