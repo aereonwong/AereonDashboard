@@ -1,0 +1,78 @@
+/* Results by platform (24 Dec 2026). One shade per platform, fixed: gold Facebook, cream Instagram,
+   slate TikTok. They differ in lightness, so they hold for colour-blind readers and in grey print. */
+.ng { --rs-fb: #FFC94D; --rs-ig: #F1EBDD; --rs-tt: #7C86AB; }
+.rs-hero .ng-hero-photo { object-position: 50% 40%; }
+/* The number sits on the sunset: shade the side it covers (3:1 at its brightest pixel), leave the towers lit. */
+.rs-hero::after { background: linear-gradient(180deg, rgba(11, 14, 26, .66) 0%, rgba(11, 14, 26, 0) 26%, rgba(11, 14, 26, 0) 45%, rgba(11, 14, 26, .5) 66%, var(--night) 100%), linear-gradient(90deg, rgba(11, 14, 26, .76) 0%, rgba(11, 14, 26, .72) 64%, rgba(11, 14, 26, .1) 86%); }
+.rs-hero .ng-hero-in { min-height: clamp(520px, 46vw, 700px); }
+.rs-h1 { margin-top: auto !important; padding-top: 140px !important; font-weight: 400; }
+.rs-h1 b { display: block; font-size: clamp(8rem, 30vw, 24rem); line-height: .8; color: var(--gold); letter-spacing: -.015em; }
+.rs-h1 span { display: block; margin-top: clamp(16px, 2vw, 28px); font-size: clamp(1.375rem, 2.6vw, 2.25rem); line-height: 1.2; font-weight: 600; letter-spacing: -.01em; }
+
+.rs-split { padding-block: clamp(36px, 5vw, 72px) clamp(56px, 7vw, 104px); }
+.rs-bar { display: flex; gap: 2px; height: clamp(44px, 6vw, 80px); margin-top: 32px; }
+.rs-bar i { flex: 1 1 0; min-width: 6px; }
+.rs-bar i:first-child { border-radius: 6px 0 0 6px; } .rs-bar i:last-child { border-radius: 0 6px 6px 0; }
+.rs-bar .fb, .rs-key .fb, .rs-bars .fb { background: var(--rs-fb); }
+.rs-bar .ig { background: var(--rs-ig); }
+.rs-bar .tt { background: var(--rs-tt); }
+.rs-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px clamp(24px, 4vw, 56px); margin-top: 32px !important; }
+.rs-cols > li { display: flex; flex-direction: column; border-top: 6px solid var(--c); padding-top: 18px; }
+.rs-cols .fb { --c: var(--rs-fb); } .rs-cols .ig { --c: var(--rs-ig); } .rs-cols .tt { --c: var(--rs-tt); }
+.rs-cols h3 { display: flex; align-items: center; gap: 10px; }
+.rs-cols svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.rs-cols dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; }
+.rs-cols dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; }
+.rs-cols dt { color: var(--night-ink-2); }
+.rs-cols dd { font-weight: 600; font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.rs-cols .lead { grid-column: 1 / -1; }
+.rs-cols .lead dd { font-family: var(--big); font-weight: 800; font-size: clamp(4rem, 8vw, 7rem); line-height: .84; }
+.rs-cols a { display: flex; flex-direction: column; gap: 4px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--night-line); text-decoration: none; }
+.rs-cols a span { color: var(--night-ink-2); font-size: .9375rem; }
+.rs-cols a .ng-big { font-size: clamp(2.25rem, 3.6vw, 3.25rem); margin: 4px 0; }
+.rs-cols a .t { color: #FFFFFF; font-weight: 600; font-size: 1.0625rem; line-height: 1.35; }
+.rs-cols a:hover .t { text-decoration: underline; text-underline-offset: 4px; }
+
+.rs-story { padding-block: clamp(56px, 8vw, 116px); }
+.rs-two { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.rs-two > img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; }
+.rs-lede { margin-top: 16px !important; max-width: 46ch; font-size: 1.1875rem; }
+.rs-key { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 32px !important; font-size: .9375rem; }
+.rs-key li { display: flex; align-items: center; gap: 8px; }
+.rs-key i { width: 14px; height: 14px; border-radius: 3px; }
+/* On white: night, gold and slate — the cream would vanish. */
+.rs-key .ig, .rs-bars .ig { background: var(--night); color: #FFFFFF; }
+.rs-key .tt, .rs-bars .tt { background: #A9B1CC; }
+.rs-bars { margin-top: 20px !important; display: grid; gap: 24px; }
+.rs-bars p span { color: var(--ink-2); margin-left: 6px; }
+.rs-bars p b { font-weight: 600; }
+.rs-bars .row { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.rs-bars .stack { display: flex; gap: 2px; }
+.rs-bars i { flex: 1 1 0; min-width: 0; height: 48px; display: grid; place-items: center start; padding-left: 12px; font-style: normal; font-weight: 600; font-size: .9375rem; overflow: hidden; white-space: nowrap; }
+.rs-bars i:last-child { border-radius: 0 4px 4px 0; }
+.rs-bars .ng-big { font-size: 2.5rem; }
+
+@media screen and (max-width: 860px) {
+  .rs-cols, .rs-two { grid-template-columns: minmax(0, 1fr); }
+}
+@media screen and (max-width: 620px) {
+  .rs-hero .ng-hero-in { min-height: min(560px, 80svh); }
+  .rs-bars i { padding-left: 4px; font-size: .75rem; }
+  .rs-bars .ng-big { font-size: 2rem; }
+}
+@media screen and (max-width: 380px) {
+  .rs-bars .row { gap: 8px; }
+  .rs-bars i { padding-inline: 3px; min-width: max-content; }
+  .rs-bars .stack { min-width: 0; flex-shrink: 0; }
+  .rs-bars .ng-big { font-size: 1.625rem; }
+}
+@media print {
+  @page results { size: 360mm 350mm; margin: 0; }
+  .rs { page: results; }
+  .rs .ng-gold { min-height: 560px; }
+  .rs-hero .ng-hero-in { min-height: 620px; }
+  .rs-h1 b { font-size: 330px; }
+  .rs-split { padding-block: 40px 0; }
+  .rs-story { break-before: page; }
+  .rs-cols > li { break-inside: avoid; }
+}

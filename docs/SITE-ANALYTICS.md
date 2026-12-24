@@ -47,3 +47,7 @@ Opening `/mediakit/night` directly while it is off works only when signed in (a 
 - The PDF is the browser's own print (two tall pages, `@media print` in `night.css`), so its figures are never stale.
 - Tracking: same `/kit/…` beacons, with `/kit/part/<id>` for sections (`KIT_PARTS` in `lib/v3/kit-night.ts`; keep the
   `KIT_EVENT` pattern in step). The root `Tracker` sends the `?r=` share code. "Reached the end" counts Contact in either version.
+- **Results by platform, `/mediakit/results`**: its second page, public only while Night and gold is on. The one public
+  page that splits by platform (Aereon, 24 Dec): each platform's views, interactions and followers over 12 months from the
+  stored `social_totals` rows (`readYearResults()`, maths `lib/v3/kit-results.ts`, tested). No daily, typical-post or
+  posting-rate figures. The named posts are in `app/_v3/night/results-posts.ts` with the day their views were read.

@@ -5,7 +5,7 @@ import crypto from 'node:crypto'
 // includes the day, so it counts unique visitors per day and cannot follow anyone further.
 
 /** Only these public pages are logged. Anything else is ignored, so private paths never land here. */
-export const TRACKED_PATHS = ['/', '/about', '/contact', '/privacy', '/hello', '/login', '/mediakit']
+export const TRACKED_PATHS = ['/', '/about', '/contact', '/privacy', '/hello', '/login', '/mediakit', '/mediakit/results']
 
 /** Taps on the /hello link page, logged as pseudo-paths beside the page views:
  *  /hello/tap/<section> = a "What brings you here?" section opened,
@@ -37,7 +37,7 @@ export const LANDING_EVENT_CAP = 30
  *  /kit/scroll/<pct>, /kit/time/<mark>, /kit/lang/<xx> = as on the landing,
  *  /kit/out/<id>   = a link used: work-<post>, pdf, mail, phone, social-<app>, … (lib/kit-insights.ts names them). */
 export const KIT_EVENT =
-  /^\/kit\/(slide\/[1-9]|part\/(cover|numbers|work|audience|services|brands|contact)|scroll\/(25|50|75|100)|time\/(10s|30s|1m|3m|10m)|lang\/[a-z]{2}|out\/[a-z0-9-]{1,40})$/
+  /^\/kit\/(slide\/[1-9]|part\/(cover|numbers|work|audience|services|brands|contact|results)|scroll\/(25|50|75|100)|time\/(10s|30s|1m|3m|10m)|lang\/[a-z]{2}|out\/[a-z0-9-]{1,40})$/
 /** Most /kit rows one visitor may add per 10 minutes: 9 slides, 4 scroll and 5 time marks, a language, then taps. */
 export const KIT_EVENT_CAP = 40
 

@@ -1,7 +1,7 @@
 // 👉 Turns the media kit deck's rows from site_visits into the Site analytics tab's Media kit view.
 // Pure (no runtime imports) so it is unit-tested; lib/site-stats.ts reads the rows. The deck is a
 // static page (public/mediakit/index.html) whose inline script sends the beacons. A "visitor" is one
-// daily visitor hash, as on the other pages. Rows: '/mediakit' = a page view; '/kit/…' = what they did
+// daily visitor hash, as on the other pages. Rows: '/mediakit' (or straight to '/mediakit/results') = a page view; '/kit/…' = what they did
 // (lib/site-visits.ts KIT_EVENT).
 import { sourceOf, top, countryName, bump, byCount, daySeries, splitBots, type Bots, type Count, type VisitRow } from './hello-insights.ts'
 import { landingTapLabel } from './landing-taps.ts'
@@ -52,6 +52,7 @@ const languageName = (() => {
 /** A readable name for a tap id from the deck. */
 export function kitTapLabel(id: string): string {
   if (id === 'pdf') return 'Downloaded the PDF'
+  if (id === 'results') return 'Opened results by platform'
   if (id === 'mail') return 'Email collab@'
   if (id.startsWith('work-')) {
     const t = id.slice(5).replace(/-/g, ' ')
@@ -69,10 +70,12 @@ export function kitTapKind(id: string): 'work' | 'pdf' | 'email' | 'social' | 'o
   return 'other'
 }
 
+const isKitPage = (p: string) => p === '/mediakit' || p === '/mediakit/results'
+
 /** `names` maps a share-link code to the brand it was made for, so sources read "Tag: Samsung"
  *  instead of the code. Codes stay private: the names come from the database, never the page. */
 export function analyseKit(all: VisitRow[], days: number, today: string, names: Record<string, string> = {}): KitInsights {
-  const { rows, bots } = splitBots(all.filter(r => r.path === '/mediakit' || r.path.startsWith('/kit/')), p => p === '/mediakit')
+  const { rows, bots } = splitBots(all.filter(r => isKitPage(r.path) || r.path.startsWith('/kit/')), isKitPage)
   const key = (r: VisitRow) => `${r.day}|${r.visitor_hash}`
   const visitors = new Set<string>()
   const tapped = new Set<string>(), work = new Set<string>(), pdf = new Set<string>(), emailed = new Set<string>(), social = new Set<string>()
@@ -84,7 +87,9 @@ export function analyseKit(all: VisitRow[], days: number, today: string, names: 
   let visits = 0
   // Each visitor's share-link code, from their page view (the beacons after it carry none).
   const tagOf = new Map<string, string>()
-  for (const r of rows) if (r.path === '/mediakit' && r.utm_source) tagOf.set(key(r), r.utm_source)
+  for (const r of rows) if (isKitPage(r.path) && r.utm_source) tagOf.set(key(r), r.utm_source)
+  // The results page counts as a visit only for someone who came straight to it, not on from the kit.
+  const sawKit = new Set(rows.filter(r => r.path === '/mediakit').map(key))
   const per = new Map<string, { visitors: Set<string>; views: number; finished: Set<string>; work: Set<string>; pdf: Set<string>; emailed: Set<string> }>()
   const tag = (k: string) => {
     const c = tagOf.get(k)
@@ -99,7 +104,8 @@ export function analyseKit(all: VisitRow[], days: number, today: string, names: 
     add(daily, r.day, k)
     const t = tag(k)
     t?.visitors.add(k)
-    if (r.path === '/mediakit') {
+    if (isKitPage(r.path)) {
+      if (r.path !== '/mediakit' && sawKit.has(k)) continue
       visits++
       if (t) t.views++
       bump(sources, sourceOf(r.utm_source && names[r.utm_source] ? { ...r, utm_source: names[r.utm_source] } : r))

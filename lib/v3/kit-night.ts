@@ -34,8 +34,9 @@ export function hundredPeople(ages: AgeShare[]): AgeGroup[] | null {
 /** How many of the hundred are in the core ages, 25 to 44. */
 export const corePeople = (groups: AgeGroup[]) => groups.filter(g => g.core).reduce((t, g) => t + g.people, 0)
 
-/** The sections of the Night and gold kit, in order: what the tracker reports and Site analytics lists. */
+/** The sections of the Night and gold kit, in order: what the tracker reports and Site analytics lists.
+ *  'results' is its second page, /mediakit/results. */
 export const KIT_PARTS = [
   ['cover', 'Cover'], ['numbers', 'Numbers'], ['work', 'Work'], ['audience', 'Audience'],
-  ['services', 'What you can book'], ['brands', 'Brands'], ['contact', 'Contact'],
+  ['services', 'What you can book'], ['brands', 'Brands'], ['contact', 'Contact'], ['results', 'Results page'],
 ] as const

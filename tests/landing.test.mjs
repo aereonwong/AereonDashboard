@@ -187,6 +187,23 @@ test('media kit share links: random codes, clean rows, per-link results under th
   assert.ok(!r.sources.some(s => s.label.includes('k7q2xm')))
 })
 
+test('results page: a straight arrival is a visit, carrying on from the kit is not a second one', async () => {
+  const { analyseKit } = await import('../lib/kit-insights.ts')
+  const { isTrackedPath } = await import('../lib/site-visits.ts')
+  assert.ok(isTrackedPath('/mediakit/results'))
+  const d = '2026-12-24'
+  const r = analyseKit([
+    { path: '/mediakit', day: d, visitor_hash: 'a', browser: 'Chrome' },
+    { path: '/mediakit/results', day: d, visitor_hash: 'a', browser: 'Chrome' },
+    { path: '/kit/scroll/50', day: d, visitor_hash: 'a' }, // a visitor who does nothing is filtered as a bot
+    { path: '/mediakit/results', day: d, visitor_hash: 'b', browser: 'Chrome', utm_source: 'k7q2xm' },
+    { path: '/kit/out/pdf', day: d, visitor_hash: 'b' },
+  ], 7, d, { k7q2xm: 'Demo brand' })
+  assert.equal(r.visits, 2)
+  assert.equal(r.visitors, 2)
+  assert.deepEqual(r.tags.map(t => [t.visitors, t.views, t.pdf]), [[1, 1, 1]])
+})
+
 test('Night and gold kit: sections reached, Contact counts as finished beside the slides', async () => {
   const { analyseKit } = await import('../lib/kit-insights.ts')
   const { KIT_PARTS } = await import('../lib/v3/kit-night.ts')
@@ -219,4 +236,16 @@ test('Night and gold kit: one hundred followers always add up to 100', async () 
   const part = hundredPeople([{ key: '25-34', pct: 40 }])
   assert.deepEqual(part.map(x => [x.id, x.people]), [['25', 40], ['other', 60]])
   assert.equal(hundredPeople([]), null)
+})
+
+test('client results page: the year by platform, biggest first, and nothing when a platform is missing', async () => {
+  const { yearResults } = await import('../lib/v3/kit-results.ts')
+  const row = (platform, views, extra = {}) => ({ day: '2026-12-24', platform, window_days: 365, followers: 100, interactions: 10, views, ...extra })
+  const rows = [row('all', '600'), row('ig', '200'), row('fb', '300'), row('tt', 100), { ...row('ig', 5), window_days: 90 }]
+  const r = yearResults(rows)
+  assert.equal(r.views, 600)
+  assert.deepEqual(r.platforms.map(p => [p.id, p.views]), [['fb', 300], ['ig', 200], ['tt', 100]])
+  assert.ok(Math.abs(r.platforms.reduce((t, p) => t + p.share, 0) - 1) < 1e-9)
+  assert.equal(yearResults([row('all', null), ...rows.slice(1)]), null)
+  assert.equal(yearResults([]), null)
 })

@@ -121,6 +121,7 @@ export default function NightKit({ audience, totals, preview }: { audience: Audi
               </ul>
             </div>
             <p className="ng-fine">Views per post on Instagram, {WORK_AS_OF}. Tap any post to open it.</p>
+            <p className="ng-more"><a className="ng-btn" href="/mediakit/results" data-t="results">See results by platform</a></p>
           </div>
         </section>
 
