@@ -2,7 +2,7 @@ import type { Version } from '@/lib/v3/catalog'
 import type { Site } from '@/lib/v3/site'
 import DemoToggle from '@/app/_components/DemoToggle'
 import AccountPanel from '../AccountPanel'
-import { VersionPicker, Theme, LandingSwitch, AccentPicker } from '../SettingsControls'
+import { VersionPicker, Theme, LandingSwitch, DeckSwitch, AccentPicker } from '../SettingsControls'
 
 // 👉 v3 Settings: what you actually change, in the order you change it.
 export default function Settings({ version, site, demo }: { version: Version; site: Site; demo: boolean }) {
@@ -67,6 +67,16 @@ export default function Settings({ version, site, demo }: { version: Version; si
             <p className="v3-panel-note">What anyone opening the site&rsquo;s address sees</p>
           </div>
           <LandingSwitch landing={site.landing} kit={site.kit} />
+        </section>
+
+        <section className="v3-panel v3-span-12" aria-labelledby="t-deck">
+          <div className="v3-panel-head">
+            <h2 className="v3-panel-title" id="t-deck">
+              Client media kit
+            </h2>
+            <p className="v3-panel-note">aereonwong.com/mediakit, the link you send to brands</p>
+          </div>
+          <DeckSwitch deck={site.deck} />
         </section>
 
         <section className="v3-panel v3-span-12" aria-labelledby="t-hello">

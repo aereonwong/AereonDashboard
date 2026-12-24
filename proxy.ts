@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { MARKDOWN_PATHS, isKnownPrivatePath, isPublicPath, markdownFor, notFoundHtml, notFoundMarkdown, wantsMarkdown } from '@/lib/agent-site'
 import { SESSION_COOKIE, isValidSession, openDoor, sessionSecret } from '@/lib/session'
 import { GATE_HEADER } from '@/lib/privacy-header'
+import { readSite } from '@/lib/v3/site'
 
 // 🔒 Don't edit — this keeps your robot safe.
 // The passcode gate. In Next 16 this file is called `proxy.ts` (the old name
@@ -44,8 +45,22 @@ function gated(req: NextRequest) {
   return NextResponse.next({ request: { headers } })
 }
 
+// The client media kit has two versions, chosen in Settings (lib/v3/site.ts `deck`). The address stays
+// /mediakit either way: Night and gold is drawn by app/mediakit/night; otherwise the request falls
+// through to the static slide deck (the rewrite in next.config.ts). Both are public pages. A slow or
+// failed read means the slide deck — this never blocks the page.
+async function mediaKit(req: NextRequest) {
+  const slow = new Promise<null>(r => setTimeout(() => r(null), 2000))
+  const site = await Promise.race([readSite(), slow])
+  if (site?.deck !== 'night') return NextResponse.next()
+  const url = req.nextUrl.clone()
+  url.pathname = '/mediakit/night'
+  return NextResponse.rewrite(url)
+}
+
 export function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname
+  if (path === '/mediakit') return mediaKit(req)
 
   // Public pages answer Accept: text/markdown with a Markdown twin; HTML stays HTML.
   if (MARKDOWN_PATHS.includes(path)) {

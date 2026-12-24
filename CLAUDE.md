@@ -127,7 +127,7 @@ Full rules: `docs/VOICE.md`; making a take: the `voice-over` skill.
 ## Site analytics + /mediakit deck (16–19 Oct 2026)
 
 `/analytics/landing|link|mediakit` from `site_visits` via `/api/track` (no IP, bots filtered). `/mediakit`
-is a static public deck in `public/mediakit/` (bump `KIT_UPDATED` in `lib/agent-site.ts` when it changes;
+is a static public deck in `public/mediakit/`, or the live Night and gold page (`app/_v3/night/`) when Settings → Client media kit says so (bump `KIT_UPDATED` in `lib/agent-site.ts` when it changes;
 keep `KIT_SLIDES` in step). Private share-link brand names must never reach the public page.
 Full rules: `docs/SITE-ANALYTICS.md`.
 

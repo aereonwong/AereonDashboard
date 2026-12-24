@@ -15,8 +15,10 @@ import type { World } from './catalog'
 export type Landing = 'classic' | 'kit' | 'reel'
 /** Which media kit: v1 (26 Sep 2026) or v2 (2 Oct 2026, with audience data). */
 export type KitVersion = 'v1' | 'v2'
-export type Site = { landing: Landing; world: World; kit: KitVersion }
-export const DEFAULT_SITE: Site = { landing: 'classic', world: 'canon', kit: 'v1' }
+/** What aereonwong.com/mediakit shows: the nine-slide deck (18 Oct 2026) or the Night and gold page (24 Dec 2026). */
+export type DeckVersion = 'slides' | 'night'
+export type Site = { landing: Landing; world: World; kit: KitVersion; deck: DeckVersion }
+export const DEFAULT_SITE: Site = { landing: 'classic', world: 'canon', kit: 'v1', deck: 'slides' }
 
 export async function siteRow() {
   const { data } = await supabase
@@ -38,6 +40,7 @@ export async function readSite(): Promise<Site> {
       landing: m.landing === 'kit' || m.landing === 'reel' ? m.landing : 'classic',
       world: 'canon', // the only look; an older saved Contact Sheet or HUD choice is ignored
       kit: m.kit === 'v2' ? 'v2' : 'v1',
+      deck: m.deck === 'night' ? 'night' : 'slides',
     }
   } catch {
     return DEFAULT_SITE
