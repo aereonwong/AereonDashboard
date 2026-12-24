@@ -16,8 +16,11 @@ export default function NightHero({
 }) {
   const up = (s.pacePct ?? 0) >= 0
   const max = Math.max(1, ...s.pace.map(p => Math.max(p.nowMonth ?? 0, p.beforeMonth)))
-  const best = s.pace.reduce((b, p, i) => ((p.nowMonth ?? 0) > (s.pace[b]?.nowMonth ?? 0) ? i : b), 0)
+  const best = s.bestMonth ? Number(s.bestMonth.key.slice(5)) - 1 : -1
   const hasBest = (s.pace[best]?.nowMonth ?? 0) > 0
+  const running = s.year === Number(s.today.slice(0, 4)) // a past year is closed: nothing left to project
+  const nowIdx = running ? Number(s.today.slice(5, 7)) - 1 : -1
+  const basis = s.projectionYears ? `Your usual season, ${s.projectionYears} past years` : 'At this pace'
   return (
     <section className="v3-night nh" aria-label="Key figures">
       <div className="nh-top">
@@ -27,7 +30,7 @@ export default function NightHero({
           <span className="nh-note">
             {s.pacePct !== null ? (
               <>
-                <b className={up ? 'v3-up' : 'v3-down'}>{pct(s.pacePct)}</b> on {s.year - 1} at this point ({rmFull(s.lastYtd)})
+                <b className={up ? 'v3-up' : 'v3-down'}>{pct(s.pacePct)}</b> on {s.year - 1}{running ? ' at this point' : ''} ({rmFull(s.lastYtd)})
               </>
             ) : (
               `No ${s.year - 1} invoices to compare against`
@@ -41,7 +44,7 @@ export default function NightHero({
                 key={p.month}
                 className="nh-col"
                 data-best={hasBest && i === best ? '' : undefined}
-                data-tip={`${p.month}\n${p.nowMonth !== null ? `${s.year}: ${rmFull(p.nowMonth)}\n` : ''}${s.year - 1}: ${rmFull(p.beforeMonth)}`}
+                data-tip={`${p.month}${i === nowIdx ? ' so far' : ''}\n${p.nowMonth !== null ? `${s.year}: ${rmFull(p.nowMonth)}\n` : ''}${s.year - 1}${i === nowIdx ? ', whole month' : ''}: ${rmFull(p.beforeMonth)}`}
               >
                 <div className="nh-plot">
                   {p.nowMonth ? <i style={{ height: `${(p.nowMonth / max) * 100}%` }} /> : null}
@@ -60,9 +63,9 @@ export default function NightHero({
       </div>
       <div className="nh-rest">
         <a href="#on-track">
-          <span className="nh-label">Heading for</span>
+          <span className="nh-label">{running ? 'Heading for' : `${s.year} closed at`}</span>
           <span className="nh-mid">{rmFull(s.projection)}</span>
-          <span className="nh-note">{s.lastFull ? `${s.year - 1} closed at ${rmFull(s.lastFull)}` : 'At this pace'}</span>
+          <span className="nh-note">{[running ? basis : '', s.lastFull ? `${s.year - 1} closed at ${rmFull(s.lastFull)}` : ''].filter(Boolean).join(', ')}</span>
         </a>
         <a href="#owed">
           <span className="nh-label">Owed to me</span>
