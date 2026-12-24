@@ -120,10 +120,13 @@ html:has(.v3[data-look="night"]) body { background-image: none !important; }
   --pos: #4ADE80; --neg: #FF8A8A; --ink: #FFFFFF; --ink-3: #C3C8D8; --line: rgba(255, 255, 255, .14);
   background: #0B0E1A; color: #FFFFFF; border-radius: 12px;
 }
-.v3[data-look="night"] .idt-fig { padding: 16px 18px; }
-.v3[data-look="night"] .idt-fig-value { font-family: var(--f-big-stack); font-weight: 800; font-size: clamp(1.6rem, 2.2vw, 2.1rem); line-height: 1.1; }
+/* Sized by its own cell, so a seven-figure total is never cut to "RM 1,2…". */
+.v3[data-look="night"] .idt-fig { padding: 16px 14px; container-type: inline-size; }
+.v3[data-look="night"] .idt-fig-value { font-family: var(--f-big-stack); font-weight: 800; font-size: clamp(1.1rem, 17cqi, 2.1rem); line-height: 1.1; }
 .v3[data-look="night"] .idt-head h1 { font-family: var(--f-big-stack); font-weight: 800; font-size: clamp(2.5rem, 4.4vw, 3.75rem); line-height: .92; }
 .v3[data-look="night"] .idt-create { color: var(--on-accent); }
+/* 11.5px on a picked post's tint: the dim ink falls under 4.5:1 there. */
+.v3[data-look="night"] .idt-post-meta { color: var(--ink-2); }
 
 /* White text that v3 hard-codes on its accent: dark mode's marks are pale here, and the badge is gold. */
 .v3[data-world="canon"][data-look="night"] .btn { color: var(--on-accent); }
