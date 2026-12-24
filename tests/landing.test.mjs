@@ -109,9 +109,9 @@ test('bot filter: only visitors who did something (or came from an app) count, f
 
 test('media kit: only well-formed /kit events are tracked', async () => {
   const { isTrackedPath } = await import('../lib/site-visits.ts')
-  for (const p of ['/mediakit', '/kit/slide/1', '/kit/slide/9', '/kit/scroll/50', '/kit/time/3m', '/kit/lang/zh', '/kit/out/pdf', '/kit/out/work-samsung-s25-fe'])
+  for (const p of ['/mediakit', '/kit/slide/1', '/kit/slide/9', '/kit/part/cover', '/kit/part/contact', '/kit/scroll/50', '/kit/time/3m', '/kit/lang/zh', '/kit/out/pdf', '/kit/out/work-samsung-s25-fe'])
     assert.ok(isTrackedPath(p), p)
-  for (const p of ['/kit', '/kit/slide/0', '/kit/slide/10', '/kit/scroll/60', '/kit/out/Pdf', '/kit/out/a/b', '/kit/out/' + 'a'.repeat(41), '/mediakit/x'])
+  for (const p of ['/kit', '/kit/slide/0', '/kit/slide/10', '/kit/part/other', '/kit/part', '/kit/scroll/60', '/kit/out/Pdf', '/kit/out/a/b', '/kit/out/' + 'a'.repeat(41), '/mediakit/x'])
     assert.ok(!isTrackedPath(p), p)
 })
 
@@ -185,4 +185,38 @@ test('media kit share links: random codes, clean rows, per-link results under th
   assert.deepEqual(r.tags, [{ code: 'k7q2xm', visitors: 1, views: 1, finished: 1, work: 0, pdf: 1, emailed: 0 }])
   assert.ok(r.sources.some(s => s.label === 'Tag: Samsung MY'))
   assert.ok(!r.sources.some(s => s.label.includes('k7q2xm')))
+})
+
+test('Night and gold kit: sections reached, Contact counts as finished beside the slides', async () => {
+  const { analyseKit } = await import('../lib/kit-insights.ts')
+  const { KIT_PARTS } = await import('../lib/v3/kit-night.ts')
+  const { KIT_EVENT } = await import('../lib/site-visits.ts')
+  for (const [id] of KIT_PARTS) assert.match(`/kit/part/${id}`, KIT_EVENT)
+  const d = '2026-12-24'
+  const rows = [
+    { path: '/mediakit', day: d, visitor_hash: 'a', browser: 'Chrome', utm_source: 'k7q2xm' },
+    { path: '/kit/scroll/100', day: d, visitor_hash: 'a' },
+    { path: '/kit/part/cover', day: d, visitor_hash: 'a' },
+    { path: '/kit/part/contact', day: d, visitor_hash: 'a' },
+    { path: '/mediakit', day: d, visitor_hash: 'b', browser: 'Chrome' },
+    { path: '/kit/scroll/100', day: d, visitor_hash: 'b' },
+    { path: '/kit/slide/9', day: d, visitor_hash: 'b' },
+  ]
+  const r = analyseKit(rows, 7, d, { k7q2xm: 'Brand' })
+  assert.equal(r.finished, 2)
+  assert.equal(r.tags[0].finished, 1)
+  assert.equal(r.parts.length, KIT_PARTS.length)
+  assert.equal(r.parts[0].visitors, 1)
+  assert.deepEqual(analyseKit(rows.slice(4), 7, d).parts, [])
+})
+
+test('Night and gold kit: one hundred followers always add up to 100', async () => {
+  const { hundredPeople, corePeople } = await import('../lib/v3/kit-night.ts')
+  const g = hundredPeople([{ key: '13-17', pct: 0.6 }, { key: '18-24', pct: 8.4 }, { key: '25-34', pct: 38.3 }, { key: '35-44', pct: 32.8 }, { key: '45-54', pct: 13.6 }, { key: '55-64', pct: 4.1 }, { key: '65+', pct: 2.2 }])
+  assert.equal(g.reduce((t, x) => t + x.people, 0), 100)
+  assert.equal(corePeople(g), 71)
+  assert.equal(g.at(-1).id, 'other')
+  const part = hundredPeople([{ key: '25-34', pct: 40 }])
+  assert.deepEqual(part.map(x => [x.id, x.people]), [['25', 40], ['other', 60]])
+  assert.equal(hundredPeople([]), null)
 })

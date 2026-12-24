@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState, useTransition } from 'react'
 import { VERSIONS, type Version } from '@/lib/v3/catalog'
 import { saveSite } from '@/lib/v3/site-actions'
-import type { Landing, KitVersion } from '@/lib/v3/site'
+import type { Landing, KitVersion, DeckVersion } from '@/lib/v3/site'
 
 // The v3 Settings controls. The version is per device (a cookie the server reads
 // before drawing); the landing page is site-wide (stored on the server).
@@ -159,6 +159,55 @@ export function LandingSwitch({ landing, kit }: { landing: Landing; kit: KitVers
           {msg}
         </p>
       ) : null}
+    </>
+  )
+}
+
+/** Which media kit clients get at aereonwong.com/mediakit. Site-wide, like the landing page. */
+export function DeckSwitch({ deck }: { deck: DeckVersion }) {
+  const router = useRouter()
+  const [d, setD] = useState(deck)
+  const [msg, setMsg] = useState<string | null>(null)
+  const [pending, start] = useTransition()
+  return (
+    <>
+      <div className="v3-choice-grid" role="radiogroup" aria-label="Client media kit">
+        {(
+          [
+            ['slides', 'Slide deck', '18 Oct 2026', 'The nine slides with the PDF. Figures are from October.'],
+            ['night', 'Night and gold', '24 Dec 2026', 'One page that reads well on a phone. Live headline figures, best work, audience and what to book.'],
+          ] as [DeckVersion, string, string, string][]
+        ).map(([id, name, date, note]) => (
+          <button
+            key={id}
+            type="button"
+            className="v3-choice"
+            role="radio"
+            aria-checked={d === id}
+            aria-pressed={d === id}
+            disabled={pending}
+            onClick={() =>
+              start(async () => {
+                const r = await saveSite({ deck: id })
+                if (r.ok) setD(id)
+                setMsg(r.ok ? 'Saved. Clients see this now.' : r.error ?? 'Did not save.')
+                router.refresh()
+              })
+            }
+          >
+            <span className="v3-choice-top">
+              <span className="v3-choice-name">{name}</span>
+              <span className="v3-choice-date">{date}</span>
+            </span>
+            <span className="v3-choice-note">{note}</span>
+          </button>
+        ))}
+      </div>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginTop: 'var(--space-4)' }}>
+        <a className="v3-btn" href="/mediakit/index.html" target="_blank" rel="noreferrer">See the slide deck</a>
+        <a className="v3-btn" href="/mediakit/night" target="_blank" rel="noreferrer">See Night and gold</a>
+      </div>
+      {msg ? <p className="v3-panel-note" role="status" style={{ marginTop: 'var(--space-3)' }}>{msg}</p> : null}
     </>
   )
 }

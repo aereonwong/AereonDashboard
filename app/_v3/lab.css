@@ -256,6 +256,9 @@ html[data-theme="dark"] .lab {
 @media (prefers-reduced-motion: reduce) {
   .lab *, .lab *::before, .lab *::after { animation: none !important; transition: none !important; }
   .lab-draw { stroke-dashoffset: 0; }
+  /* These start hidden and are drawn in by the animation just removed, so show them finished. */
+  .lab .v3-rhythm .ln { stroke-dashoffset: 0; }
+  .lab .v3-rhythm .area, .lab .v3-rhythm .avg { opacity: 1; }
 }
 
 @media (max-width: 720px) {

@@ -26,7 +26,7 @@ async function KitView({ days }: { days: number }) {
       {shareLinks}
       <Kpis label={`Media kit, last ${days} days`} items={[
         { n: st.visitors, l: 'Visitors', s: `${fmt(st.visits)} page views` },
-        { n: st.finished, l: 'Reached Contact', s: `${pct(st.finished, st.visitors)} saw the last slide` },
+        { n: st.finished, l: 'Reached Contact', s: `${pct(st.finished, st.visitors)} reached the end` },
         { n: st.work, l: 'Opened a post', s: `${pct(st.work, st.visitors)} of visitors` },
         { n: st.pdf, l: 'Downloaded the PDF', s: `${pct(st.pdf, st.visitors)} of visitors` },
         { n: st.emailed, l: 'Started an email or call', s: `${fmt(st.social)} went to a social` },
@@ -34,9 +34,16 @@ async function KitView({ days }: { days: number }) {
       <BotNote bots={st.bots} />
       <Daily daily={st.daily} days={days} />
 
-      <Panel id="an-k-slides" title="How far through the deck" note="Saw at least this slide · % of visitors">
-        <Reached rows={st.slides} of={st.visitors} />
-      </Panel>
+      {st.parts.length ? (
+        <Panel id="an-k-parts" title="How far down the new kit" note="Reached this section · % of visitors">
+          <Reached rows={st.parts} of={st.visitors} />
+        </Panel>
+      ) : null}
+      {!st.parts.length || st.slides.some(s => s.visitors) ? (
+        <Panel id="an-k-slides" title="How far through the slides" note="Saw at least this slide · % of visitors">
+          <Reached rows={st.slides} of={st.visitors} />
+        </Panel>
+      ) : null}
       <Panel id="an-k-out" title="What they tapped" note="Posts, PDF, email and socials · % of page views">
         <Bars rows={st.clicks} of={st.visits} />
       </Panel>

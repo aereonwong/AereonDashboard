@@ -11,7 +11,7 @@ import { landingTapId } from '@/lib/landing-taps'
 
 export type LandingVersion = 'classic' | 'kit-v1' | 'kit-v2' | 'reel'
 
-const send = (path: string) => {
+export const send = (path: string) => {
   try {
     const body = JSON.stringify({ path, referrer: document.referrer })
     if (!navigator.sendBeacon?.('/api/track', new Blob([body], { type: 'application/json' }))) {
@@ -24,7 +24,7 @@ const MARKS: [number, string][] = [[10, '10s'], [30, '30s'], [60, '1m'], [180, '
 
 /** Scroll depth and visible time, sent as <base>/scroll/<pct> and <base>/time/<mark>. These are what
  *  tell a person from a bot on Site analytics (lib/hello-insights.ts splitBots). */
-function useEngagement(base: '/land' | '/hello') {
+export function useEngagement(base: '/land' | '/hello' | '/kit') {
   useEffect(() => {
     // Deepest point reached, sent once per mark.
     const scrolled = new Set<number>()

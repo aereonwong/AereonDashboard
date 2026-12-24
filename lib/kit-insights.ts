@@ -5,6 +5,7 @@
 // (lib/site-visits.ts KIT_EVENT).
 import { sourceOf, top, countryName, bump, byCount, daySeries, splitBots, type Bots, type Count, type VisitRow } from './hello-insights.ts'
 import { landingTapLabel } from './landing-taps.ts'
+import { KIT_PARTS } from './v3/kit-night.ts'
 
 export type Reached = { id: string; label: string; visitors: number }
 /** One private share link's results (?r=<code>, lib/kit-links-config.ts). */
@@ -20,10 +21,12 @@ export type KitInsights = {
   pdf: number
   emailed: number
   social: number
-  /** Reached the last slide (Contact). */
+  /** Reached Contact: the deck's last slide, or the new kit's last section. */
   finished: number
   daily: { day: string; visitors: number }[]
   slides: Reached[]
+  /** Sections of the Night and gold kit. Empty until someone has opened it. */
+  parts: Reached[]
   clicks: Count[]
   time: Reached[]
   languages: Count[]
@@ -73,7 +76,7 @@ export function analyseKit(all: VisitRow[], days: number, today: string, names: 
   const key = (r: VisitRow) => `${r.day}|${r.visitor_hash}`
   const visitors = new Set<string>()
   const tapped = new Set<string>(), work = new Set<string>(), pdf = new Set<string>(), emailed = new Set<string>(), social = new Set<string>()
-  const slides = new Map<string, Set<string>>(), time = new Map<string, Set<string>>(), daily = new Map<string, Set<string>>()
+  const slides = new Map<string, Set<string>>(), parts = new Map<string, Set<string>>(), time = new Map<string, Set<string>>(), daily = new Map<string, Set<string>>()
   const clicks = new Map<string, number>(), languages = new Map<string, number>()
   const sources = new Map<string, number>(), countries = new Map<string, number>(), cities = new Map<string, number>()
   const devices = new Map<string, number>(), browsers = new Map<string, number>()
@@ -108,6 +111,7 @@ export function analyseKit(all: VisitRow[], days: number, today: string, names: 
     }
     const [, , kind, id] = r.path.split('/')
     if (kind === 'slide') { add(slides, id, k); if (t && id === String(KIT_SLIDES.length)) t.finished.add(k) }
+    else if (kind === 'part') { add(parts, id, k); if (t && id === 'contact') t.finished.add(k) }
     else if (kind === 'time') add(time, id, k)
     else if (kind === 'lang') bump(languages, id)
     else if (kind === 'out' && id) {
@@ -125,9 +129,10 @@ export function analyseKit(all: VisitRow[], days: number, today: string, names: 
   return {
     days, bots, visits, visitors: visitors.size,
     tapped: tapped.size, work: work.size, pdf: pdf.size, emailed: emailed.size, social: social.size,
-    finished: slides.get(last)?.size ?? 0,
+    finished: new Set([...(slides.get(last) ?? []), ...(parts.get('contact') ?? [])]).size,
     daily: daySeries(daily, days, today),
     slides: KIT_SLIDES.map((label, i) => ({ id: String(i + 1), label: `${i + 1}. ${label}`, visitors: slides.get(String(i + 1))?.size ?? 0 })),
+    parts: parts.size ? KIT_PARTS.map(([id, label], i) => ({ id, label: `${i + 1}. ${label}`, visitors: parts.get(id)?.size ?? 0 })) : [],
     clicks: [...clicks].map(([id, count]) => ({ id, label: kitTapLabel(id), count })).sort(byCount),
     time: TIME.map(([id, label]) => ({ id, label, visitors: time.get(id)?.size ?? 0 })),
     languages: top(languages, 6, languageName),

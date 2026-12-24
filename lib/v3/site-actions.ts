@@ -15,6 +15,7 @@ const pick = (patch: Partial<Site>): Partial<Site> => {
   if (patch.landing === 'classic' || patch.landing === 'kit' || patch.landing === 'reel') out.landing = patch.landing
   if (patch.world === 'canon') out.world = patch.world
   if (patch.kit === 'v1' || patch.kit === 'v2') out.kit = patch.kit
+  if (patch.deck === 'slides' || patch.deck === 'night') out.deck = patch.deck
   return out
 }
 
@@ -30,6 +31,7 @@ export async function saveSite(patch: Partial<Site>): Promise<{ ok: boolean; err
     ? await supabase.from('records').update({ meta: next }).eq('id', r.id)
     : await supabase.from('records').insert({ category: 'doc', status: 'setting', title: 'site', amount: 0, notes: 'Site-wide settings', meta: next })
   revalidatePath('/')
+  revalidatePath('/mediakit', 'layout')
   revalidatePath('/settings')
   return error ? { ok: false, error: error.message } : { ok: true }
 }
