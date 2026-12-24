@@ -26,6 +26,6 @@ export const metadata: Metadata = {
 export default async function Page() {
   const [site, audience, totals] = await Promise.all([readSite(), readAudience(), socialTotals()])
   const live = site.deck === 'night'
-  if (!live && !(await signedIn())) redirect('/mediakit')
+  if (!live && !(await signedIn())) redirect('/mediakit/index.html') // the deck itself, so a failed read here can never loop
   return <NightKit audience={audience} totals={totals} preview={!live} />
 }

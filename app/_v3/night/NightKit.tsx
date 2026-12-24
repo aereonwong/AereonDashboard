@@ -35,14 +35,16 @@ export default function NightKit({ audience, totals, preview }: { audience: Audi
     followers ? [compact(followers), `followers on ${WORDS[channels.length] ?? channels.length} platforms`] : null,
     totals.views ? [compact(totals.views), 'views in the last 90 days'] : null,
     totals.bestReach ? [compact(totals.bestReach), 'people reached in the best month'] : null,
-    totals.interactions ? [compact(totals.interactions), 'likes, comments, shares and saves in 90 days'] : null,
+    totals.interactions ? [compact(totals.interactions), 'interactions in the last 90 days'] : null,
   ].filter(Boolean) as [string, string][]
   const people = view ? hundredPeople(view.ages) : null
   const core = people ? corePeople(people) : 0
   const countries = view ? publicCountries(view.countries).slice(0, 4) : []
   const genders = statedGenders(view?.genders)
   const newPct = fresh ? (view?.newPeoplePct ?? null) : null
-  const updated = month(totals.asOf ?? view?.capturedAt)
+  // Two dates on purpose: the totals and the Instagram audience are read by separate jobs.
+  const totalsMonth = month(totals.asOf)
+  const audienceMonth = month(view?.capturedAt)
 
   return (
     <div className={`ng ${nightFonts}`}>
@@ -127,8 +129,8 @@ export default function NightKit({ audience, totals, preview }: { audience: Audi
             <div className="ng-in ng-two">
               {people ? (
                 <div>
-                  <h2 id="ng-aud">{core} of every 100 followers are aged 25 to 44</h2>
-                  <div className="ng-people" role="img" aria-label={`One hundred followers by age: ${people.map(g => `${g.people} ${g.label}`).join(', ')}`}>
+                  <h2 id="ng-aud">{core} of every 100 Instagram followers are aged 25 to 44</h2>
+                  <div className="ng-people" role="img" aria-label={`One hundred Instagram followers by age: ${people.map(g => `${g.people} ${g.label}`).join(', ')}`}>
                     {people.flatMap(g => Array.from({ length: g.people }, (_, i) => (
                       <svg key={g.id + i} viewBox="0 0 20 34" className={g.core ? 'core' : ''} aria-hidden="true">
                         <circle cx="10" cy="6" r="5.4" />
@@ -168,7 +170,7 @@ export default function NightKit({ audience, totals, preview }: { audience: Audi
                 {newPct !== null ? (
                   <p className="ng-say"><b>{Math.round(newPct)}% of the people reached do not follow yet.</b> Your brand meets new people, not the same crowd.</p>
                 ) : null}
-                <p className="ng-fine">Instagram audience{updated ? `, ${updated}` : ''}.</p>
+                <p className="ng-fine">Instagram audience{audienceMonth ? `, ${audienceMonth}` : ''}.</p>
               </div>
             </div>
           </section>
@@ -215,7 +217,7 @@ export default function NightKit({ audience, totals, preview }: { audience: Audi
             </p>
           </div>
         </div>
-        <p className="ng-in ng-foot"><span>SY Creative Production Sdn. Bhd.</span><span>WeChat @aereon</span>{updated ? <span>Figures from {updated}</span> : null}</p>
+        <p className="ng-in ng-foot"><span>SY Creative Production Sdn. Bhd.</span><span>WeChat @aereon</span>{totalsMonth ? <span>Views and reach as of {totalsMonth}</span> : null}</p>
       </footer>
     </div>
   )

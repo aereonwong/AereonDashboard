@@ -14,14 +14,19 @@ export default function KitTracker() {
 
     // A section counts once its middle has been on screen — works for sections taller than a phone.
     const parts = [...document.querySelectorAll<HTMLElement>('[data-part]')]
-    const io = 'IntersectionObserver' in window
-      ? new IntersectionObserver(es => es.forEach(e => {
-          if (!e.isIntersecting) return
-          io?.unobserve(e.target)
-          send(`/kit/part/${(e.target as HTMLElement).dataset.part}`)
-        }), { rootMargin: '-45% 0px -45% 0px' })
-      : null
-    parts.forEach(p => io?.observe(p))
+    // The last one, Contact, can sit below the middle on a tall screen, so half of it showing is enough.
+    const watch = (opts: IntersectionObserverInit) => {
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return
+        io.unobserve(e.target)
+        send(`/kit/part/${(e.target as HTMLElement).dataset.part}`)
+      }), opts)
+      return io
+    }
+    const can = 'IntersectionObserver' in window
+    const middle = can ? watch({ rootMargin: '-45% 0px -45% 0px' }) : null
+    const end = can ? watch({ threshold: 0.5 }) : null
+    parts.forEach(p => (p.dataset.part === 'contact' ? end : middle)?.observe(p))
 
     const onClick = (e: MouseEvent) => {
       const el = (e.target as Element | null)?.closest?.('[data-t], a[href]')
@@ -29,7 +34,7 @@ export default function KitTracker() {
       if (id) send(`/kit/out/${id}`)
     }
     document.addEventListener('click', onClick, true)
-    return () => { io?.disconnect(); document.removeEventListener('click', onClick, true) }
+    return () => { middle?.disconnect(); end?.disconnect(); document.removeEventListener('click', onClick, true) }
   }, [])
   return null
 }

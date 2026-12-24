@@ -21,7 +21,7 @@ html:has(.ng) body { background: #0B0E1A; }
 .ng img { display: block; max-width: 100%; }
 .ng a:not(.ng-btn) { color: inherit; }
 .ng :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
-.ng-paper :focus-visible, .ng-gold :focus-visible { outline-color: var(--ink); }
+.ng-paper :focus-visible, .ng-gold :focus-visible, .ng-preview :focus-visible { outline-color: var(--ink); }
 .ng ::selection { background: var(--gold); color: var(--night); }
 .ng-in { width: 100%; max-width: 1360px; margin: 0 auto; padding-inline: clamp(18px, 3.4vw, 48px); }
 .ng section[id], .ng footer[id] { scroll-margin-top: 0; }
@@ -45,7 +45,7 @@ html:has(.ng) body { background: #0B0E1A; }
 /* ---- cover */
 .ng-hero { position: relative; background: var(--night); color: #FFFFFF; overflow: hidden; }
 .ng-hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; animation: ng-settle 1.6s cubic-bezier(.16, 1, .3, 1) both; }
-.ng-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 14, 26, .66) 0%, rgba(11, 14, 26, 0) 24%, rgba(11, 14, 26, 0) 46%, var(--night) 100%); }
+.ng-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 14, 26, .66) 0%, rgba(11, 14, 26, 0) 26%, rgba(11, 14, 26, 0) 40%, rgba(11, 14, 26, .5) 62%, var(--night) 100%); }
 @keyframes ng-settle { from { transform: scale(1.06); } }
 .ng-hero-in { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: clamp(600px, 58vw, 860px); padding-block: 22px clamp(24px, 3vw, 40px); }
 .ng-nav { display: flex; align-items: center; gap: 28px; }
