@@ -4,6 +4,8 @@ import { withParam, type Filters } from '@/lib/v3/filters'
 import type { Audience } from '@/lib/v3/audience'
 import FilterBar from '../FilterBar'
 import PaceChart from './PaceChart'
+import NightHero from './NightHero'
+import type { Look } from '@/lib/v3/catalog'
 import Strip from './Strip'
 import Receivables from './Receivables'
 import Spend from './Spend'
@@ -30,6 +32,7 @@ export default function Dashboard({
   social,
   expenses,
   bank,
+  look = 'studio',
 }: {
   rows: Rec[]
   filters: Filters
@@ -38,6 +41,7 @@ export default function Dashboard({
   demo?: boolean // demo invoices are invented: never set them against real Instagram reach
   social: Social // every platform, last 30 days (lib/v3/social.ts) — the same maths as /social
   bank?: CashFlow // the company bank account (lib/bank.ts); the panel draws nothing until supabase/bank.sql has run
+  look?: Look // 'night' leads with one big figure (NightHero) in place of the four cards
   expenses?: ExpensesRead // company spending (lib/expenses.ts); the panel draws nothing until supabase/expenses.sql has run
 }) {
   const s = buildStudio(rows, filters)
@@ -73,6 +77,13 @@ export default function Dashboard({
 
       {/* ---------------- The first viewport: the key figures ---------------- */}
 
+      {look === 'night' ? (
+        <NightHero
+          s={s}
+          followers={social.ids.length ? num(t.followers) : null}
+          followersNote={social.ids.length ? `${netNote}${staleNote}` : 'No social history yet'}
+        />
+      ) : (
       <section className="v3-hero v3-kpis" aria-label="Key figures">
           <a className="v3-kpi" href="#on-track">
             <div className="v3-kpi-label">Invoiced this year</div>
@@ -114,6 +125,7 @@ export default function Dashboard({
             </div>
           </a>
       </section>
+      )}
 
       {/* ---------------- The body ---------------- */}
 
@@ -121,7 +133,7 @@ export default function Dashboard({
         <section className="v3-panel v3-span-12" id="on-track" aria-labelledby="t-track">
           <div className="v3-panel-head">
             <h2 className="v3-panel-title" id="t-track">
-              On track this year
+              {look === 'night' && s.pacePct !== null ? `${up ? 'Ahead of' : 'Behind'} ${s.year - 1}, month by month` : 'On track this year'}
             </h2>
             <p className="v3-panel-note">
               Invoiced, {s.year} against {s.year - 1} on one scale

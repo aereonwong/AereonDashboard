@@ -1,5 +1,8 @@
 import './v3.css'
+import './night-look.css'
 import { v3Fonts } from './fonts'
+import { nightDisplay } from './night/display'
+import type { Look } from '@/lib/v3/catalog'
 import { V3Nav, V3MobileBar } from './V3Nav'
 import MoneyToggle from '@/app/_components/MoneyToggle'
 
@@ -12,6 +15,7 @@ export default function Shell({
   viewOnly = false,
   amountsShown,
   canReveal,
+  look,
   children,
 }: {
   pending: number
@@ -23,10 +27,12 @@ export default function Shell({
   amountsShown: boolean
   /** Only the owner may show real amounts. */
   canReveal: boolean
+  /** Studio Standard (v3) or Night and gold (v4): tokens in night-look.css. */
+  look: Look
   children: React.ReactNode
 }) {
   return (
-    <div className={`v3 ${v3Fonts}`} data-world="canon" data-view-only={viewOnly ? '' : undefined}>
+    <div className={`v3 ${v3Fonts}${look === 'night' ? ` ${nightDisplay}` : ''}`} data-world="canon" data-look={look === 'night' ? 'night' : undefined} data-view-only={viewOnly ? '' : undefined}>
       <div className="v3-backdrop" aria-hidden="true" />
       <V3MobileBar amountsShown={amountsShown} canReveal={canReveal} />
       <div className="v3-app">
@@ -35,7 +41,7 @@ export default function Shell({
             <span className="v3-brand-mark" aria-hidden="true">A</span>
             <span className="v3-brand-name">
               Aereon Studio
-              <span className="v3-brand-sub">v3 · Studio Standard</span>
+              <span className="v3-brand-sub">{look === 'night' ? 'v4 · Night and gold' : 'v3 · Studio Standard'}</span>
             </span>
           </a>
           <MoneyToggle shown={amountsShown} canReveal={canReveal} />

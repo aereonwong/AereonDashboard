@@ -1,0 +1,144 @@
+/* ============================================================================
+   v4 — Night and gold (24 Dec 2026): v3's pages in the media kit's look. Tokens first,
+   then the few places the look needs more than a token. Everything is scoped under
+   .v3[data-look="night"], so v3 itself never changes.
+   Rules of the look: night is the lead colour, gold marks the ONE figure or bar that
+   matters, everything else is quiet. Green and red stay for status only.
+   The doubled .v3 outranks the colour themes (html[data-v3accent] …), which v4 ignores.
+   ========================================================================== */
+
+html:has(.v3[data-look="night"]) body { background: #F3F4F8; }
+.v3.v3.v3[data-world="canon"][data-look="night"] {
+  color-scheme: light;
+  --ground: #F3F4F8; --film: #FFFFFF; --film-2: #F7F8FB; --frame: #DADDE6;
+  --ink: #0B0E1A; --ink-2: #454B60; --ink-3: #626980; --line: #DFE2EA; --line-2: #C6CBD8;
+  --accent: #1B2340; --accent-soft: rgba(255, 201, 77, 0.30); --on-accent: #FFFFFF;
+  --mark: #FFC94D; --mark-soft: rgba(255, 201, 77, 0.22);
+  --gold: #FFC94D; --quiet: #C6CBD8;
+  --neg: #C81E1E; /* a shade under v3's red: small red text sits on a cooler ground here */
+  --f-num: var(--f-geist), system-ui, sans-serif;
+  --f-big-stack: var(--f-big), Impact, sans-serif;
+  --radius: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]):has(.v3[data-look="night"]) body { background: #0B0E1A; }
+  html:not([data-theme="light"]) .v3.v3.v3[data-world="canon"][data-look="night"] {
+    color-scheme: dark;
+    --ground: #0B0E1A; --film: #141A2C; --film-2: #1A2136; --frame: #2A3350;
+    --ink: #F6F7FB; --ink-2: #BCC3D6; --ink-3: #959DB6; --line: #252D45; --line-2: #3B4566;
+    --accent: #B4BEDD; --accent-soft: rgba(255, 201, 77, 0.16); --on-accent: #0B0E1A;
+    --mark-soft: rgba(255, 201, 77, 0.14); --quiet: #4A5474;
+    --pos: #4ADE80; --neg: #F87171;
+  }
+}
+html[data-theme="dark"]:has(.v3[data-look="night"]) body { background: #0B0E1A; }
+html[data-theme="dark"] .v3.v3.v3[data-world="canon"][data-look="night"] {
+  color-scheme: dark;
+  --ground: #0B0E1A; --film: #141A2C; --film-2: #1A2136; --frame: #2A3350;
+  --ink: #F6F7FB; --ink-2: #BCC3D6; --ink-3: #959DB6; --line: #252D45; --line-2: #3B4566;
+  --accent: #B4BEDD; --accent-soft: rgba(255, 201, 77, 0.16); --on-accent: #0B0E1A;
+  --mark-soft: rgba(255, 201, 77, 0.14); --quiet: #4A5474;
+  --pos: #4ADE80; --neg: #F87171;
+}
+
+/* A night surface: the rail, the hero and every page's headline band, in both modes.
+   Setting the tokens here lets everything inside follow without its own rule. */
+.v3[data-look="night"] :is(.v3-rail, .v3-night, .v3-sum-band, .lab-kpis) {
+  --film: #0B0E1A; --film-2: #161C30; --ground: #0B0E1A;
+  --ink: #FFFFFF; --ink-2: #C3C8D8; --ink-3: #9CA4BC; --line: rgba(255, 255, 255, .14); --line-2: rgba(255, 255, 255, .28);
+  --accent: #FFC94D; --accent-soft: rgba(255, 201, 77, .16); --on-accent: #0B0E1A; --quiet: #5B6382;
+  --pos: #4ADE80; --neg: #FF8A8A;
+  color: var(--ink); color-scheme: dark;
+}
+.v3[data-world="canon"][data-look="night"] :is(.v3-rail, .v3-night, .v3-sum-band, .lab-kpis) { background: #0B0E1A; }
+.v3[data-world="canon"][data-look="night"] :is(.v3-night, .v3-sum-band, .lab-kpis) { border: 1px solid transparent; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .v3[data-world="canon"][data-look="night"] :is(.v3-night, .v3-sum-band, .lab-kpis) { border-color: #252D45; }
+}
+html[data-theme="dark"] .v3[data-world="canon"][data-look="night"] :is(.v3-night, .v3-sum-band, .lab-kpis) { border-color: #252D45; }
+.v3[data-look="night"] .v3-rail { border-right-color: transparent; backdrop-filter: none; }
+.v3[data-look="night"] .v3-brand-mark { background: var(--gold) !important; border-color: var(--gold) !important; color: #0B0E1A !important; }
+/* The classic theme's photo and glow sit behind every page: plain ground here. */
+.v3[data-look="night"] .v3-backdrop, html:has(.v3[data-look="night"]) :is(.bg-photo, .bg-veil) { display: none !important; }
+html:has(.v3[data-look="night"]) body { background-image: none !important; }
+.v3[data-look="night"] .v3-panel { box-shadow: none; }
+
+/* Type: the big face for page names and headline figures, nothing smaller. */
+.v3[data-look="night"] .v3-title { font-family: var(--f-big-stack); font-weight: 800; font-size: clamp(2.5rem, 4.4vw, 3.75rem); line-height: .92; letter-spacing: -.005em; }
+.v3[data-look="night"] :is(.v3-sum-band, .lab-kpis) :is(.v3-kpi-value, .lab-kpi-v, .lab-kpi-v .num) { font-family: var(--f-big-stack); font-weight: 800; font-size: clamp(2.1rem, 2.9vw, 2.75rem); line-height: 1; letter-spacing: 0; }
+.v3[data-look="night"] :is(.v3-sum-kpi, .lab-kpi):first-child :is(.v3-kpi-value, .lab-kpi-v) { color: var(--gold); }
+.v3[data-look="night"] .v3-sum-kpi:first-child { background: none; }
+.v3[data-look="night"] .v3-kpis > .v3-kpi .v3-kpi-value { font-size: 1.75rem; }
+.v3[data-look="night"] .v3-panel-title { font-size: 1.125rem; letter-spacing: -.01em; }
+.v3[data-look="night"] .lab-title { font: 800 clamp(2.5rem, 4.8vw, 4rem)/.94 var(--f-big-stack); letter-spacing: -.005em; }
+
+/* Charts: this year leads, last year is quiet, the best one is gold. */
+.v3[data-look="night"] .v3-pace-bars rect.bar-before { fill: var(--quiet); opacity: 1; }
+.v3[data-look="night"] .v3-pace-bars g[data-off] rect { opacity: .3; }
+.v3[data-look="night"] .v3-legend i.sq.before { background: var(--quiet); opacity: 1; }
+.v3[data-look="night"] .v3-chart .now { stroke-width: 3; }
+.v3[data-world="canon"][data-look="night"] .v3-cell[data-keeper="true"]::before { background: var(--gold); opacity: 1; }
+.v3[data-look="night"] :is(.v3-rows, .v3-list) > .v3-row:first-child .v3-row-bar i { background: var(--gold); }
+
+/* ---------------------------------------------------------------- the Dashboard's hero */
+.nh { border-radius: 12px; padding: clamp(20px, 2.6vw, 36px); margin-bottom: var(--space-6); }
+.nh a { text-decoration: none; }
+.nh-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(24px, 4vw, 56px); align-items: end; }
+.nh-label { display: block; color: var(--ink-2); font-size: var(--t-md); }
+/* The figure scales to its own column, so RM 1,234,567 still fits. */
+.nh-lead { container-type: inline-size; min-width: 0; }
+.nh-lead .nh-label { font-size: var(--t-lg); }
+.nh-big { display: block; font-family: var(--f-big-stack); font-weight: 800; font-size: clamp(2.4rem, 19cqi, 6.6rem); line-height: .9; color: var(--gold); margin: 10px 0 14px; white-space: nowrap; }
+.nh-mid { display: block; font-family: var(--f-big-stack); font-weight: 800; font-size: clamp(2.1rem, 3vw, 2.9rem); line-height: 1; margin: 6px 0; white-space: nowrap; }
+.nh-note { display: block; color: var(--ink-2); font-size: var(--t-md); }
+.nh-rest .nh-note { font-size: var(--t-sm); color: var(--ink-3); }
+.nh-note .v3-up { color: var(--pos); } .nh-note .v3-down { color: var(--neg); }
+.nh a:hover .nh-label { text-decoration: underline; text-underline-offset: 4px; }
+.nh-chart { margin: 0; min-width: 0; }
+.nh-bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(3px, .6vw, 8px); }
+.nh-col { display: grid; gap: 8px; text-align: center; font-size: var(--t-xs); color: var(--ink-3); }
+.nh-plot { position: relative; height: clamp(120px, 14vw, 190px); border-bottom: 1px solid var(--line-2); }
+.nh-plot i { position: absolute; inset: auto 0 0; background: #7681A6; border-radius: 4px 4px 0 0; transition: background-color var(--dur) var(--ease); }
+.nh-plot u { position: absolute; left: -1px; right: -1px; height: 2px; background: #FFFFFF; margin-bottom: -1px; box-shadow: 0 0 0 1px #0B0E1A; }
+.nh-col[data-best] i { background: var(--gold); }
+.nh-col[data-best] span { color: #FFFFFF; font-weight: 600; }
+.nh-col:not([data-best])[data-tip-on] i { background: #A9B3D2; }
+.nh-chart figcaption { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 12px; font-size: var(--t-sm); color: var(--ink-2); }
+.nh-chart figcaption i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; }
+.nh-chart figcaption .best { background: var(--gold); } .nh-chart figcaption .now { background: #7681A6; }
+.nh-chart figcaption .before { width: 16px; height: 2px; vertical-align: 4px; background: #FFFFFF; }
+.nh-rest { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(20px, 3vw, 44px); margin-top: clamp(24px, 3vw, 40px); padding-top: clamp(20px, 2.2vw, 28px); border-top: 1px solid var(--line); }
+@media (max-width: 1100px) { .nh-top { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 620px) {
+  .nh-rest { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+
+/* ---------------------------------------------------------------- Invoice Details and Quotations figures */
+.v3[data-look="night"] .idt-figs {
+  --i-ink: #FFFFFF; --i-dim: #C3C8D8; --i-line: rgba(255, 255, 255, .14); --i-line2: transparent;
+  --i-pos: #4ADE80; --i-neg: #FF8A8A; --i-warn: #FFC94D; --i-warn-text: #FFC94D;
+  --pos: #4ADE80; --neg: #FF8A8A; --ink: #FFFFFF; --ink-3: #C3C8D8; --line: rgba(255, 255, 255, .14);
+  background: #0B0E1A; color: #FFFFFF; border-radius: 12px;
+}
+/* Sized by its own cell, so a seven-figure total is never cut to "RM 1,2…". */
+.v3[data-look="night"] .idt-fig { padding: 16px 14px; container-type: inline-size; }
+.v3[data-look="night"] .idt-fig-value { font-family: var(--f-big-stack); font-weight: 800; font-size: clamp(1.1rem, 17cqi, 2.1rem); line-height: 1.1; }
+.v3[data-look="night"] .idt-head h1 { font-family: var(--f-big-stack); font-weight: 800; font-size: clamp(2.5rem, 4.4vw, 3.75rem); line-height: .92; }
+.v3[data-look="night"] .idt-create { color: var(--on-accent); }
+/* 11.5px on a picked post's tint: the dim ink falls under 4.5:1 there. */
+.v3[data-look="night"] .idt-post-meta { color: var(--ink-2); }
+
+/* White text that v3 hard-codes on its accent: dark mode's marks are pale here, and the badge is gold. */
+.v3[data-world="canon"][data-look="night"] .btn { color: var(--on-accent); }
+.v3[data-world="canon"][data-look="night"] .v3-nav .v3-badge { color: #0B0E1A; }
+
+.v3[data-look="night"] :is(.lab-who-hero b, .lab-who-hero b .num) { font: 800 3.4rem/1 var(--f-big-stack); }
+/* Room for the tallest month's figure above its bar. */
+.v3[data-world="canon"][data-look="night"] .v3-strip { margin-top: 24px; }
+/* On dark pages the night bands need an edge. */
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .v3[data-look="night"] .idt-figs { --i-line2: #252D45; } }
+html[data-theme="dark"] .v3[data-look="night"] .idt-figs { --i-line2: #252D45; }
+
+/* Season cells carry their figure: the pale dark-mode mark needs a lower ceiling to keep it at 4.5:1. */
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .v3.v3[data-look="night"] :is(.v3-season, .v3-season-cell) { --cap: 34%; } }
+html[data-theme="dark"] .v3.v3[data-look="night"] :is(.v3-season, .v3-season-cell) { --cap: 34%; }
